@@ -301,6 +301,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px;min-height:28
 .row.pr .lab{display:block}.row.pr .kj{font-size:1em}.row.pr3,.row.pr4{font-size:.94em}.row.pr3{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:6px 18px}
 @media(max-width:700px){.row.pr,.row.pr3{grid-template-columns:1fr;gap:6px}.row.pr3,.row.pr4{font-size:1em}}
 .pnote{margin:0 0 10px}
+.aw{cursor:pointer;border-radius:4px}.aw.on{background:var(--lapis);color:#fff;box-shadow:0 0 0 2px var(--lapis)}@media(hover:hover){.aw:hover{background:var(--lapisw)}}
 #top .seg .parb{border-left:1px solid rgba(255,255,255,.35)}
 .flashn{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#1d1b19;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;max-width:min(92vw,420px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
 .flashn.show{opacity:1;transform:translate(-50%,0)}
@@ -725,7 +726,7 @@ async function renderWord(){
   const ex=explainParse(longP,isHeb);
   const derive=String(e.r||'').replace(/\b([HG])(\d+)\b/g,(m,a,n)=>`<a href="#" data-sk="${a}${n}">${a}${n}</a>`);
   let h=`<div class="ws-top"><div><div class="ws-orig ${isHeb?'heb':'grk'}" ${isHeb?'dir="rtl"':''}>${esc(form?form.o:e.l)}</div><div class="ws-tr">${esc(form?form.tr:e.x)}</div></div><span class="sn">Strong's ${esc(sk)}</span></div>
-   <p class="ws-eng">“<b>${esc(eng)}</b>” in ${esc(ref)} (${s.src==='kjv'?'KJV':'BSB'})${form&&form.bsb&&s.src==='kjv'?` · BSB: “${esc(form.bsb)}”`:''}</p>`;
+   <p class="ws-eng">“<b>${esc(eng)}</b>” in ${esc(ref)} (${s.src==='kjv'?'KJV':'BSB'})${s.from?` · you tapped “${esc(s.from.w)}” in the ${esc(s.from.ver)}`:''}${form&&form.bsb&&s.src==='kjv'?` · BSB: “${esc(form.bsb)}”`:''}</p>`;
   if(keys.length>1)h+=`<div class="chips">${keys.map(k=>`<button class="chip ${k===sk?'on':''}" data-kpick="${k}">${k}${k==='H853'?' (object marker)':''}</button>`).join('')}</div>`;
   h+=`<p class="lemma">Dictionary form: <span class="lw ${isHeb?'heb':'grk'}">${esc(e.l||'')}</span> <i>${esc(e.x||'')}</i>${e.pr?` · say it: <i>${esc(e.pr)}</i>`:''} · ${lang}</p>`;
   h+=`<div class="sec"><h4>Meaning</h4>${e.g?`<div class="gloss">${esc(e.g)}</div>`:''}${e.gs?`<div class="small muted">Other senses: ${e.gs.map(esc).join(' · ')}</div>`:''}
@@ -1344,11 +1345,11 @@ async function abChapter(id,code,c){
 function renderApiChapter(A){
   const x=apiVer();let h='';
   A.paras.forEach(vs=>{if(A.heads[vs[0]])h+=`<h3 class="hd">${esc(A.heads[vs[0]])}</h3>`;
-    h+='<p>'+vs.map(n=>`<span class="vs" data-v="${n}"><sup class="vn" data-vn="${n}">${n}</sup>${esc(A.v[n])} </span>`).join('')+'</p>'});
+    h+=`<p data-apiv="${esc(S.ver)}">`+vs.map(n=>`<span class="vs" data-v="${n}"><sup class="vn" data-vn="${n}">${n}</sup>${apiWords(A.v[n],n)} </span>`).join('')+'</p>'});
   if(!A.paras.length)h='<div class="skel">API.Bible sent no verses for this chapter.</div>';
   h+=`<p class="small muted apicopy">${esc(A.copyright||(x?x.name:''))}</p>`;
   $('#reader').innerHTML=h;$('#reader').classList.remove('kjm');
-  $('#ch-sub').textContent=`${x?x.name:'Your version'} · tap a verse number for connections · switch to BSB to tap words`;
+  $('#ch-sub').textContent=`${x?x.name:'Your version'} · tap any word for the Hebrew or Greek`;
 }
 function segHTML(){
   const par=S.ver==='par',keys=['bsb','kjv'].concat(AB.vers.map(x=>'api:'+x.id));
@@ -1380,13 +1381,13 @@ function renderParallel(keys,res){
     h+=V&&V.h?headHTML(V):(firstApi&&val(firstApi).heads[v]?`<h3 class="hd">${esc(val(firstApi).heads[v])}</h3>`:'');
     h+=`<div class="row pr ${keys.length===3?'pr3':keys.length>3?'pr4':''} vs" data-v="${v}">`+keys.map(k=>{
       const r=val(k);let body='<span class="muted">—</span>';
-      if(r){if(k==='bsb')body=V?bsbTokens(V,v):body;else if(k==='kjv')body=kjvTokens(kc[v-1]||{t:[]},v);else body=r.v[v]?esc(r.v[v]):body}
-      return `<div class="${k==='kjv'?'kj':''}"><span class="lab">${esc(verName(k))}</span><sup class="vn" data-vn="${v}">${v}</sup> ${body}</div>`}).join('')+`</div>`;
+      if(r){if(k==='bsb')body=V?bsbTokens(V,v):body;else if(k==='kjv')body=kjvTokens(kc[v-1]||{t:[]},v);else body=r.v[v]?apiWords(r.v[v],v):body}
+      return `<div class="${k==='kjv'?'kj':''}" ${k.startsWith('api:')?`data-apiv="${esc(k)}"`:''}><span class="lab">${esc(verName(k))}</span><sup class="vn" data-vn="${v}">${v}</sup> ${body}</div>`}).join('')+`</div>`;
     if(S.orig&&V)h+=origLine(V,v,bsb);
   }
   keys.filter(k=>k.startsWith('api:')&&val(k)).forEach(k=>{h+=`<p class="small muted apicopy">${esc(verName(k))}: ${esc(val(k).copyright)}</p>`;fumsTrack(val(k).meta)});
   $('#reader').innerHTML=h;$('#reader').classList.remove('kjm');
-  $('#ch-sub').textContent=`${keys.map(verName).join(' · ')} side by side · tap BSB or KJV words for the Hebrew or Greek`;
+  $('#ch-sub').textContent=`${keys.map(verName).join(' · ')} side by side · tap any word for the Hebrew or Greek`;
 }
 function abSetupHTML(){
   const names=AB.vers.map(x=>x.abbr).join(', ');
@@ -1424,6 +1425,8 @@ function abAfterVer(el,b,c,v){
     catch(e){card.querySelector('.serif').textContent=e.message}});
 }
 document.addEventListener('click',e=>{
+  const aw=e.target.closest('#reader .aw');if(aw){e.preventDefault();e.stopPropagation();apiWordTap(aw);return}
+  const pw=e.target.closest('[data-pickw]');if(pw){e.preventDefault();const [v,ti]=pw.dataset.pickw.split('.').map(Number);closeDlg();openWord('bsb',v,ti);if(sel)sel.from=AB.lastTap;return}
   const vb=e.target.closest('[data-ver]');if(vb){e.preventDefault();setVer(vb.dataset.ver);return}
   const ab=e.target.closest('[data-ab]');if(ab){const k=ab.dataset.ab;
     if(k==='clear'){AB.key='';AB.vers=[];AB.list=null;AB.cache.clear();abSave();PAR=PAR.filter(x=>x==='bsb'||x==='kjv');if(PAR.length<2)PAR=['bsb','kjv'];parSave();if(isApi())setVer('bsb');else{drawSeg();if(S.ver==='par'){$('#reader').dataset.ready='';show(S.b,S.c,S.v)}}renderVer()}
@@ -1441,6 +1444,40 @@ addEventListener('message',e=>{const d=e.data;if(!d||!d.sdlib)return;
   const H=Object.values(EMB).find(x=>x.f&&x.f.contentWindow===e.source);if(!H)return;
   if(d.h)H.f.style.height=Math.max(200,Math.min(+d.h,60000))+'px';
   if(d.go){const r=String(d.go).match(/^([1-3]?[A-Z]{2,3})\.(\d+)(?:\.(\d+))?/);if(!r)return;const b=META.books.findIndex(x=>x.c===r[1]);if(b>=0)go(b,+r[2],r[3]?+r[3]:0,true)}});
+
+/* tap a word in NIV, NLT, NASB…: these texts carry no word tags, so find the matching
+   Hebrew or Greek word in the same verse through the Berean interlinear, or let the reader pick */
+const STOPW=new Set('a an the of to and in on at by for with from that this these those is are was were be been being am it its he him his she her they them their we us our you your i me my not no or as so but if then than which who whom what when where there here shall will would should may might can could do does did have has had o oh unto upon into out up all'.split(' '));
+function stemW(w){w=String(w).toLowerCase().replace(/[’']s$/,'').replace(/[’']/g,'');for(const x of ['ings','ing','eth','est','ied','ies','ed','es','s','ly']){if(w.length>x.length+2&&w.endsWith(x))return x==='ied'||x==='ies'?w.slice(0,-x.length)+'y':w.slice(0,-x.length)}return w}
+const engWords=t=>(String(t||'').toLowerCase().match(/[a-z’']+/g)||[]).map(stemW);
+function apiWords(text,v){return String(text||'').split(/([A-Za-z][A-Za-z’'\-]*)/).map((p,i)=>i%2?`<span class="aw" data-v="${v}">${esc(p)}</span>`:esc(p)).join('')}
+async function apiWordTap(el){
+  const v=+el.dataset.v,word=el.textContent.replace(/[’']s$/,''),k=(el.closest('[data-apiv]')||{dataset:{}}).dataset.apiv||S.ver,ver=verName(k);
+  $$('#reader .aw.on,#reader .w.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');
+  AB.lastTap={w:word,ver};
+  let Bs,W,K=null;try{[Bs,W]=await Promise.all([bsbFile(S.b),wordsMap()]);K=await kjvFile(S.b).catch(()=>null)}catch(e){return}
+  const V=(Bs.c[S.c-1]||[])[v-1];if(!V){flashNote('The Berean text has no matching verse here.');return}
+  const by=new Map();
+  V.t.forEach((t,ti)=>{if(t[1]==null||t[1]<0)return;const w=Bs.w[t[1]];if(!w||!w[0])return;const c=by.get(t[2]);
+    if(c){if(t[0])c.eng+=(c.eng?' ':'')+t[0];return}by.set(t[2],{ti,sp:t[2],sk:w[0],orig:w[1],tr:w[2],eng:t[0]||''})});
+  const cands=[...by.values()],target=stemW(word);
+  // the KJV tags every word with its Strong's number: a KJV word in this verse that matches points straight at the original
+  const kjvHit=new Set();((K&&K[S.c-1]&&K[S.c-1][v-1]||{}).t||[]).forEach(t=>{if(Array.isArray(t)&&t[1]&&engWords(t[0]).includes(target))kjvHit.add(t[1])});
+  // more of each word's usual renderings, from the lexicon
+  const lex={};await Promise.all([...new Set(cands.map(c=>c.sk))].map(async sk=>{try{const L=await lexFile(sk);const e=L[sk[0]+(+sk.slice(1))];if(e)lex[sk]=e}catch(_){}}));
+  const pre=(a,b)=>a.length>=5&&b.length>=5&&a.slice(0,5)===b.slice(0,5);
+  cands.forEach(c=>{const e=engWords(c.eng),ww=W.get(c.sk),L=lex[c.sk]||{};
+    const r=engWords([ww?ww[3]+' '+ww[5]:'',L.g||'',...(L.rd||[]).map(x=>x[0])].join(' '));
+    c.sc=e.includes(target)?3:kjvHit.has(c.sk)?2.5:r.includes(target)?2:[...e,...r].some(x=>pre(x,target))?1:0;
+    c.gl=ww?ww[3]:''});
+  const top=cands.filter(c=>c.sc>0).sort((a,b)=>b.sc-a.sc),best=top[0];
+  const clear=best&&(top.length===1||top[1].sc<best.sc||top.filter(c=>c.sc===best.sc).every(c=>c.sk===best.sk));
+  if(clear&&best.sc>=2&&(!STOPW.has(word.toLowerCase())||best.sc>=2.5)){openWord('bsb',v,best.ti);if(sel)sel.from=AB.lastTap;return}
+  const likely=new Set(top.filter(c=>c.sc===(best?best.sc:-1)).map(c=>c.sp));
+  const heb=S.b<39;
+  openDlg(`Which word is “${word}”?`,`<p class="small muted" style="margin:10px 0">The ${esc(ver)} doesn't tag its words, so here are the ${heb?'Hebrew':'Greek'} words of ${esc(refStr(S.b,S.c,v))} in order${likely.size?', with the likely match first':''}. Tap the one you mean.</p>
+    <div class="sugg">${cands.slice().sort((a,b)=>(likely.has(b.sp)-likely.has(a.sp))||(a.sp-b.sp)).map(c=>`<button class="sg" data-pickw="${v}.${c.ti}"><b class="${heb?'heb':'grk'}">${esc(c.orig)}</b> <span class="muted small">${esc(c.tr)}</span> · “${esc(c.eng||'—')}”${c.gl?` <span class="muted small">(${esc(c.gl)})</span>`:''}${likely.has(c.sp)?' <span class="tag">likely</span>':''}</button>`).join('')}</div>`);
+}
 
 /* ---------- start ---------- */
 async function start(data){
