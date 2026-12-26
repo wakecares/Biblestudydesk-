@@ -571,6 +571,23 @@ function linkRefs(txt){
     let b=name?findBook(name):last;if(b<0)return m;last=b;return `<a href="#" data-ref="${b}.${c}.${v}">${m}</a>`});
 }
 
+/* references inside the proper-names articles: <ref="Neh. 3:1, 32; Jhn.5.2">…</ref> becomes tappable links */
+function bookFromAbbr(name){const n=String(name).replace(/\.$/,'');let b=findBook(n);if(b<0){const u=n.replace(/\s+/g,'').toUpperCase();b=META.books.findIndex(B=>B.c===u)}if(b<0){const m=n.match(/^([1-3])\s*(kgs?|chr?|sam?|cor?|thess?|tim|pet|jn|john)$/i);if(m)b=findBook(m[1]+' '+{kg:'kings',kgs:'kings',ch:'chronicles',chr:'chronicles',sa:'samuel',sam:'samuel',co:'corinthians',cor:'corinthians',thes:'thessalonians',thess:'thessalonians',tim:'timothy',pet:'peter',jn:'john',john:'john'}[m[2].toLowerCase()])}return b}
+function refLinks(label){
+  let b=-1,c=0;
+  return String(label).replace(/((?:[1-3]\s?)?[A-Za-z]+\.?)?\s*(\d+)(?:[:.](\d+))?(?:\s?[-–]\s?(\d+))?/g,(m,name,x,y)=>{
+    if(name){const nb=bookFromAbbr(name);if(nb<0)return esc(m);b=nb;c=0}
+    if(b<0)return esc(m);
+    let cc,vv;if(y){cc=+x;vv=+y;c=cc}else if(c){cc=c;vv=+x}else{cc=+x;vv=1}
+    const B=bk(b);if(!cc||cc>B.vc.length)return esc(m);vv=Math.max(1,Math.min(vv,B.vc[cc-1]));
+    const lead=m.match(/^\s*/)[0];return `${lead}<a href="#" data-ref="${b}.${cc}.${vv}">${esc(m.slice(lead.length))}</a>`});
+}
+// TIPNR short labels look like "Sheep_Gate= in Jerusalem (Jerusalem@Gen.14.18-Rev=H3389)"
+function cleanDesc(t){return String(t||'').replace(/\s*\([^)]*[@=][^)]*\)/g,'').replace(/@[\w.\-]+/g,'').replace(/[\u0590-\u05FF\u0370-\u03FF\u1F00-\u1FFF]+[^()]*\([^)]*\)/g,'').replace(/\s*=\s*/g,' ').replace(/_/g,' ').replace(/\s+/g,' ').trim()}
+function artRefs(text){
+  const parts=String(text||'').split(/<ref="[^"]*">([\s\S]*?)<\/ref>/);
+  return parts.map((x,i)=>i%2?refLinks(x):esc(x.replace(/<[^>]+>/g,''))).join('').replace(/_/g,' ');
+}
 /* ---------- context sidebar ---------- */
 const OT0=-2200,OT1=-400,NT0=-10,NT1=100,SPLIT=0.72;
 const tx=y=>y<=OT1?((Math.max(y,OT0)-OT0)/(OT1-OT0))*SPLIT*100:SPLIT*100+3+((Math.min(y,NT1)-NT0)/(NT1-NT0))*(100-SPLIT*100-3);
@@ -600,7 +617,7 @@ async function renderCtx(){
   const eras={};ids.forEach(i=>{const p=st.pp[i];const m=p&&p[2].match(/time of (?:the )?(.+)$/i);if(m)eras[m[1]]=(eras[m[1]]||0)+1});
   const era=Object.entries(eras).sort((a,b)=>b[1]-a[1])[0];
   box.innerHTML=`<p class="kicker">People &amp; places in chapter ${c}</p>${era?`<div class="small" style="margin-bottom:6px">Era: <b>${esc(era[0])}</b></div>`:''}`+
-   ids.slice(0,60).map(i=>{const p=st.pp[i];if(!p)return'';return `<details class="pp"><summary><span class="nm">${esc(p[0])}</span><span class="ty">${p[1]===1?'person':'place'}</span><div class="ds">${esc(p[3]||p[2])}</div></summary>${p[4]?`<div class="ar">${esc(p[4])}</div>`:`<div class="ar muted">${esc(p[2])}</div>`}</details>`}).join('')+
+   ids.slice(0,60).map(i=>{const p=st.pp[i];if(!p)return'';return `<details class="pp"><summary><span class="nm">${esc(String(p[0]).replace(/_/g,' '))}</span><span class="ty">${p[1]===1?'person':'place'}</span><div class="ds">${p[3]?artRefs(p[3]):esc(cleanDesc(p[2]))}</div></summary>${p[4]?`<div class="ar">${artRefs(p[4])}</div>`:p[3]&&cleanDesc(p[2])?`<div class="ar muted">${esc(cleanDesc(p[2]))}</div>`:''}</details>`}).join('')+
    `<div class="muted small" style="margin-top:8px">From STEPBible's TIPNR proper-names data (Tyndale House, CC BY).</div>`;
 }
 
