@@ -1316,7 +1316,7 @@ function renderLexOnly(sk,e){
 
 /* ---------- your own copy: versions from API.Bible, commentaries in place ---------- */
 const AB={key:'',vers:[],cache:new Map(),list:null,esv:''};
-try{AB.key=localStorage.getItem('sd.abkey')||'';AB.vers=JSON.parse(localStorage.getItem('sd.abv')||'[]')||[];AB.esv=localStorage.getItem('sd.esvurl')||''}catch(e){}
+try{AB.key=localStorage.getItem('sd.abkey')||'';AB.vers=JSON.parse(localStorage.getItem('sd.abv')||'[]')||[];const eu=localStorage.getItem('sd.esvurl');AB.esv=eu===null?'https://esv-relay.0zk8yarm.workers.dev':eu}catch(e){}
 function abSave(){try{localStorage.setItem('sd.abkey',AB.key);localStorage.setItem('sd.abv',JSON.stringify(AB.vers));localStorage.setItem('sd.esvurl',AB.esv)}catch(e){}}
 const ESV_NOTE='Scripture quotations marked “ESV” are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.';
 // the ESV comes through your own small relay (Crossway's service can't be called straight from a web page)
