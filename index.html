@@ -495,10 +495,10 @@ async function show(b,c,v=0){
     $('#ch-title').textContent=`${B.n} ${c}`;$('#ch-sub').textContent='';$('#reader').dataset.ready='';
     $('#reader').innerHTML=`<div class="skel">Opening ${esc(B.n)} ${c}…</div>`;
     if(S.ver==='par'){
-      const keys=PAR.filter(verOk);const res=await Promise.allSettled(keys.map(k=>k==='bsb'?bsbFile(b):k==='kjv'?kjvFile(b):abChapter(k.slice(4),B.c,c)));
+      const keys=PAR.filter(verOk);const res=await Promise.allSettled(keys.map(k=>k==='bsb'?bsbFile(b):k==='kjv'?kjvFile(b):extChapter(k,b,c)));
       if(tok!==showTok)return;renderParallel(keys,res);$('#reader').dataset.ready='1';
     }else if(isApi()){
-      let A=null,err=null;try{A=await abChapter(apiVer().id,B.c,c)}catch(e){err=e}
+      let A=null,err=null;try{A=await extChapter(S.ver,b,c)}catch(e){err=e}
       if(tok!==showTok)return;
       if(A){renderApiChapter(A);fumsTrack(A.meta);$('#reader').dataset.ready='1'}
       else $('#reader').innerHTML=`<div class="skel">${esc(err.message)}<div class="btnrow" style="justify-content:center;margin-top:12px"><button class="pbtn alt" data-ver="bsb">Read the BSB instead</button></div></div>`;
@@ -1315,14 +1315,39 @@ function renderLexOnly(sk,e){
 }
 
 /* ---------- your own copy: versions from API.Bible, commentaries in place ---------- */
-const AB={key:'',vers:[],cache:new Map(),list:null};
-try{AB.key=localStorage.getItem('sd.abkey')||'';AB.vers=JSON.parse(localStorage.getItem('sd.abv')||'[]')||[]}catch(e){}
-function abSave(){try{localStorage.setItem('sd.abkey',AB.key);localStorage.setItem('sd.abv',JSON.stringify(AB.vers))}catch(e){}}
+const AB={key:'',vers:[],cache:new Map(),list:null,esv:''};
+try{AB.key=localStorage.getItem('sd.abkey')||'';AB.vers=JSON.parse(localStorage.getItem('sd.abv')||'[]')||[];AB.esv=localStorage.getItem('sd.esvurl')||''}catch(e){}
+function abSave(){try{localStorage.setItem('sd.abkey',AB.key);localStorage.setItem('sd.abv',JSON.stringify(AB.vers));localStorage.setItem('sd.esvurl',AB.esv)}catch(e){}}
+const ESV_NOTE='Scripture quotations marked “ESV” are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.';
+// the ESV comes through your own small relay (Crossway's service can't be called straight from a web page)
+async function esvChapter(b,c){
+  const k=`esv|${bk(b).c}.${c}`;if(AB.cache.has(k))return AB.cache.get(k);
+  const p=(async()=>{
+    if(!AB.esv)throw new Error('Add your ESV relay address in the Versions tab first.');
+    let r;try{r=await fetch(AB.esv.replace(/\/?$/,'/')+'?q='+encodeURIComponent(bk(b).n+' '+c))}catch(e){throw new Error('This page could not reach your ESV relay. Check its address in the Versions tab.')}
+    if(r.status===401||r.status===403)throw new Error('The ESV relay was refused. Check that your ESV key is saved in the relay as ESV_KEY, and that the relay allows this site.');
+    if(!r.ok)throw new Error(`The ESV relay answered with an error (${r.status}).`);
+    const j=await r.json();const text=(j.passages||[]).join('\n\n');
+    const out={v:{},paras:[],heads:{},copyright:ESV_NOTE,meta:null,esv:1};
+    text.split(/\n\s*\n/).forEach(par=>{const bits=par.split(/\[(\d+)\]/);const vs=[];let cur=0;
+      bits.forEach((x,i)=>{if(i%2){cur=+x;if(!(cur in out.v)){out.v[cur]='';vs.push(cur)}}else if(cur){out.v[cur]+=(out.v[cur]&&!out.v[cur].endsWith(' ')?' ':'')+x}});
+      if(vs.length)out.paras.push(vs)});
+    Object.keys(out.v).forEach(n=>out.v[n]=out.v[n].replace(/\s+/g,' ').replace(/\s*\(ESV\)\s*$/,'').trim());
+    if(!out.paras.length)throw new Error('The ESV relay sent no verses for this chapter.');
+    return out})();
+  AB.cache.set(k,p);p.catch(()=>AB.cache.delete(k));
+  const esvKeys=[...AB.cache.keys()].filter(x=>x.startsWith('esv|'));if(esvKeys.length>6)AB.cache.delete(esvKeys[0]);
+  return p;
+}
+const extChapter=(k,b,c)=>k==='esv'?esvChapter(b,c):abChapter(k.slice(4),bk(b).c,c);
 let PAR=['bsb','kjv'];try{const x=JSON.parse(localStorage.getItem('sd.par')||'null');if(Array.isArray(x)&&x.length>=2)PAR=x}catch(e){}
 const parSave=()=>{try{localStorage.setItem('sd.par',JSON.stringify(PAR))}catch(e){}};
-const isApi=()=>String(S.ver).startsWith('api:');
-const verName=k=>k==='bsb'?'BSB':k==='kjv'?'KJV':((AB.vers.find(x=>'api:'+x.id===k)||{}).abbr||'?');
-const verOk=k=>k==='bsb'||k==='kjv'||AB.vers.some(x=>'api:'+x.id===k);
+const isApi=()=>String(S.ver).startsWith('api:')||S.ver==='esv';
+const verName=k=>k==='bsb'?'BSB':k==='kjv'?'KJV':k==='esv'?'ESV':((AB.vers.find(x=>'api:'+x.id===k)||{}).abbr||'?');
+const verFull=k=>k==='esv'?'English Standard Version':((AB.vers.find(x=>'api:'+x.id===k)||{}).name||verName(k));
+const verOk=k=>k==='bsb'||k==='kjv'||(k==='esv'&&!!AB.esv)||AB.vers.some(x=>'api:'+x.id===k);
+const extKeys=()=>(AB.esv?['esv']:[]).concat(AB.vers.map(x=>'api:'+x.id));
+const copyHTML=(k,A)=>`${esc(verName(k))}: ${esc(A.copyright||verFull(k))}${k==='esv'?' <a href="https://www.esv.org" target="_blank" rel="noopener">www.esv.org</a>':''}`;
 const apiVer=()=>AB.vers.find(x=>'api:'+x.id===S.ver);
 async function abGet(path){
   if(!AB.key)throw new Error('Add your API.Bible key in the Versions tab first.');
@@ -1360,16 +1385,16 @@ async function abChapter(id,code,c){
   return p;
 }
 function renderApiChapter(A){
-  const x=apiVer();let h='';
+  let h='';
   A.paras.forEach(vs=>{if(A.heads[vs[0]])h+=`<h3 class="hd">${esc(A.heads[vs[0]])}</h3>`;
     h+=`<p data-apiv="${esc(S.ver)}">`+vs.map(n=>`<span class="vs" data-v="${n}"><sup class="vn" data-vn="${n}">${n}</sup>${apiWords(A.v[n],n)} </span>`).join('')+'</p>'});
   if(!A.paras.length)h='<div class="skel">API.Bible sent no verses for this chapter.</div>';
-  h+=`<p class="small muted apicopy">${esc(A.copyright||(x?x.name:''))}</p>`;
+  h+=`<p class="small muted apicopy">${copyHTML(S.ver,A)}</p>`;
   $('#reader').innerHTML=h;$('#reader').classList.remove('kjm');
-  $('#ch-sub').textContent=`${x?x.name:'Your version'} · tap any word for the Hebrew or Greek`;
+  $('#ch-sub').textContent=`${verFull(S.ver)} · tap any word for the Hebrew or Greek`;
 }
 function segHTML(){
-  const par=S.ver==='par',keys=['bsb','kjv'].concat(AB.vers.map(x=>'api:'+x.id));
+  const par=S.ver==='par',keys=['bsb','kjv'].concat(extKeys());
   return keys.map(k=>{const on=par?PAR.includes(k):S.ver===k;return `<button data-ver="${esc(k)}" aria-pressed="${on}">${par&&on?'✓ ':''}${esc(verName(k))}</button>`}).join('')
     +`<button data-ver="par" class="parb" aria-pressed="${par}" title="Show several versions side by side">Parallel</button>`;
 }
@@ -1390,7 +1415,7 @@ function renderParallel(keys,res){
   const B=bk(S.b),n=B.vc[S.c-1],got={};keys.forEach((k,i)=>got[k]=res[i]);
   const val=k=>got[k]&&got[k].status==='fulfilled'?got[k].value:null;
   const bsb=val('bsb'),kjv=val('kjv'),ch=bsb?bsb.c[S.c-1]:null,kc=kjv?kjv[S.c-1]||[]:null;
-  const firstApi=keys.find(k=>k.startsWith('api:')&&val(k));
+  const firstApi=keys.find(k=>(k.startsWith('api:')||k==='esv')&&val(k));
   let h=`<p class="pnote small muted">Side by side: ${keys.map(verName).join(' · ')}. Tap a version at the top to add or remove it (up to four).</p>`;
   keys.forEach(k=>{if(got[k]&&got[k].status==='rejected')h+=`<p class="pnote small">${esc(verName(k))} could not load: ${esc(got[k].reason&&got[k].reason.message||'error')}</p>`});
   for(let v=1;v<=n;v++){
@@ -1399,10 +1424,10 @@ function renderParallel(keys,res){
     h+=`<div class="row pr ${keys.length===3?'pr3':keys.length>3?'pr4':''} vs" data-v="${v}">`+keys.map(k=>{
       const r=val(k);let body='<span class="muted">—</span>';
       if(r){if(k==='bsb')body=V?bsbTokens(V,v):body;else if(k==='kjv')body=kjvTokens(kc[v-1]||{t:[]},v);else body=r.v[v]?apiWords(r.v[v],v):body}
-      return `<div class="${k==='kjv'?'kj':''}" ${k.startsWith('api:')?`data-apiv="${esc(k)}"`:''}><span class="lab">${esc(verName(k))}</span><sup class="vn" data-vn="${v}">${v}</sup> ${body}</div>`}).join('')+`</div>`;
+      return `<div class="${k==='kjv'?'kj':''}" ${k.startsWith('api:')||k==='esv'?`data-apiv="${esc(k)}"`:''}><span class="lab">${esc(verName(k))}</span><sup class="vn" data-vn="${v}">${v}</sup> ${body}</div>`}).join('')+`</div>`;
     if(S.orig&&V)h+=origLine(V,v,bsb);
   }
-  keys.filter(k=>k.startsWith('api:')&&val(k)).forEach(k=>{h+=`<p class="small muted apicopy">${esc(verName(k))}: ${esc(val(k).copyright)}</p>`;fumsTrack(val(k).meta)});
+  keys.filter(k=>(k.startsWith('api:')||k==='esv')&&val(k)).forEach(k=>{h+=`<p class="small muted apicopy">${copyHTML(k,val(k))}</p>`;fumsTrack(val(k).meta)});
   $('#reader').innerHTML=h;$('#reader').classList.remove('kjm');
   $('#ch-sub').textContent=`${keys.map(verName).join(' · ')} side by side · tap any word for the Hebrew or Greek`;
 }
@@ -1414,7 +1439,12 @@ function abSetupHTML(){
       <div class="btnrow"><button class="pbtn alt" data-ab="list">${AB.vers.length?'Change versions':'Choose versions'}</button></div><div id="abList"></div>`
      :`<p class="small" style="margin:0 0 8px">Paste your API.Bible key. It stays on this phone or computer and is never put in the page's code.</p>
       <form id="abKeyF" class="cq"><input id="abKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your API.Bible key" aria-label="API.Bible key"><button class="pbtn">Save</button></form>`}
-    <p class="small muted" style="margin:8px 0 0">${names?'In the reader now: '+esc(names)+'.':'No versions chosen yet.'} The ESV is not offered by API.Bible.</p>
+    <p class="small muted" style="margin:8px 0 0">${names?'In the reader now: '+esc(names)+'.':'No versions chosen yet.'}</p>
+  </div>
+  <div class="absetup">
+    <p class="kicker">ESV · through your own relay</p>
+    ${AB.esv?`<p class="small" style="margin:0 0 8px">Relay: <b>${esc(AB.esv)}</b> <button class="chip sm" data-ab="esvclear">Remove</button></p><p class="small muted" style="margin:0">The ESV now sits in the top bar and in Parallel.</p>`
+     :`<p class="small" style="margin:0 0 8px">Paste the address of your ESV relay (it ends in <b>.workers.dev</b>).</p><form id="esvF" class="cq"><input id="esvU" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://esv-relay.yourname.workers.dev" aria-label="ESV relay address"><button class="pbtn">Save</button></form>`}
   </div>`;
 }
 async function abShowList(){
@@ -1429,16 +1459,16 @@ async function abShowList(){
     <div class="ablist">${L.map(b=>`<label class="abrow"><input type="checkbox" data-abpick="${esc(b.id)}" ${has.has(b.id)?'checked':''}> <b>${esc(b.abbr)}</b> <span>${esc(b.name)}${b.desc&&b.desc!==b.name?' · '+esc(b.desc):''}</span></label>`).join('')}</div>`;
 }
 function abAfterVer(el,b,c,v){
-  const box=document.createElement('div');box.className='abbox';
-  if(!AB.key||!AB.vers.length){box.innerHTML=abSetupHTML();el.prepend(box);return}
-  const settings=`<details class="more"><summary>API.Bible settings</summary>${abSetupHTML()}</details>`;
-  if(!v){box.innerHTML=`<p class="small muted" style="margin:0 0 8px">Tap a verse number to read it here in ${esc(AB.vers.map(x=>x.abbr).join(', '))}, or switch the reader at the top.</p>${settings}`;el.prepend(box);return}
-  box.innerHTML=AB.vers.map(x=>`<div class="card" data-abv="${esc(x.id)}"><p class="kicker">${esc(x.name)}</p><div class="serif" style="font-size:17px">Loading…</div></div>`).join('')+settings;
+  const box=document.createElement('div');box.className='abbox';const ext=extKeys();
+  if(!ext.length){box.innerHTML=abSetupHTML();el.prepend(box);return}
+  const settings=`<details class="more"><summary>Version settings (API.Bible and ESV)</summary>${abSetupHTML()}</details>`;
+  if(!v){box.innerHTML=`<p class="small muted" style="margin:0 0 8px">Tap a verse number to read it here in ${esc(ext.map(verName).join(', '))}, or switch the reader at the top.</p>${settings}`;el.prepend(box);return}
+  box.innerHTML=ext.map(k=>`<div class="card" data-abv="${esc(k)}"><p class="kicker">${esc(verFull(k))}</p><div class="serif" style="font-size:17px">Loading…</div></div>`).join('')+settings;
   el.prepend(box);
-  AB.vers.forEach(async x=>{const card=[...box.querySelectorAll('[data-abv]')].find(d=>d.dataset.abv===x.id);if(!card)return;
-    try{const A=await abChapter(x.id,bk(b).c,c);if(S.b!==b||S.c!==c||S.v!==v)return;
+  ext.forEach(async k=>{const card=[...box.querySelectorAll('[data-abv]')].find(d=>d.dataset.abv===k);if(!card)return;
+    try{const A=await extChapter(k,b,c);if(S.b!==b||S.c!==c||S.v!==v)return;
       card.querySelector('.serif').textContent=A.v[v]||'This version has no separate verse here.';
-      card.insertAdjacentHTML('beforeend',`<p class="small muted" style="margin:8px 0 0">${esc(A.copyright)}</p>`);fumsTrack(A.meta)}
+      card.insertAdjacentHTML('beforeend',`<p class="small muted" style="margin:8px 0 0">${copyHTML(k,A)}</p>`);fumsTrack(A.meta)}
     catch(e){card.querySelector('.serif').textContent=e.message}});
 }
 document.addEventListener('click',e=>{
@@ -1446,6 +1476,7 @@ document.addEventListener('click',e=>{
   const pw=e.target.closest('[data-pickw]');if(pw){e.preventDefault();const [v,ti]=pw.dataset.pickw.split('.').map(Number);closeDlg();openWord('bsb',v,ti);if(sel)sel.from=AB.lastTap;return}
   const vb=e.target.closest('[data-ver]');if(vb){e.preventDefault();setVer(vb.dataset.ver);return}
   const ab=e.target.closest('[data-ab]');if(ab){const k=ab.dataset.ab;
+    if(k==='esvclear'){AB.esv='';abSave();PAR=PAR.filter(x=>x!=='esv');if(PAR.length<2)PAR=['bsb','kjv'];parSave();for(const x of [...AB.cache.keys()])if(x.startsWith('esv|'))AB.cache.delete(x);if(S.ver==='esv')setVer('bsb');else{drawSeg();if(S.ver==='par'){$('#reader').dataset.ready='';show(S.b,S.c,S.v)}}renderVer();return}
     if(k==='clear'){AB.key='';AB.vers=[];AB.list=null;AB.cache.clear();abSave();PAR=PAR.filter(x=>x==='bsb'||x==='kjv');if(PAR.length<2)PAR=['bsb','kjv'];parSave();if(isApi())setVer('bsb');else{drawSeg();if(S.ver==='par'){$('#reader').dataset.ready='';show(S.b,S.c,S.v)}}renderVer()}
     else if(k==='list')abShowList();return}
 },true);
@@ -1454,6 +1485,8 @@ document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.datas
   if(e.target.checked){if(AB.vers.length>=6){e.target.checked=false;return}AB.vers.push({id:b.id,abbr:b.abbr,name:b.name})}
   else{AB.vers=AB.vers.filter(x=>x.id!==id);PAR=PAR.filter(x=>x!=='api:'+id);if(PAR.length<2)PAR=['bsb','kjv'];parSave();if(S.ver==='api:'+id){S.ver='bsb';$('#reader').dataset.ready='';show(S.b,S.c,S.v)}}
   abSave();drawSeg()});
+document.addEventListener('submit',e=>{if(e.target.id!=='esvF')return;e.preventDefault();e.stopPropagation();let u=$('#esvU').value.trim();if(!u)return;if(!/^https?:\/\//.test(u))u='https://'+u;
+  AB.esv=u;abSave();drawSeg();renderVer();flashNote('ESV added to the top bar. Tap ESV to try it.')},true);
 document.addEventListener('submit',e=>{if(e.target.id!=='abKeyF')return;e.preventDefault();e.stopPropagation();const k=$('#abKey').value.trim();if(!k)return;
   AB.key=k;AB.list=null;abSave();renderVer().then(()=>setTimeout(abShowList,50))},true);
 // commentaries open inside the desk (same site), one frame per library
@@ -1505,7 +1538,7 @@ async function start(data){
   try{[META,CTX,PARSE]=await Promise.all([getJSON('meta.json','index'),getJSON('context.json','context'),getJSON('parse.json','grammar')])}catch(e){$('#reader').innerHTML=`<div class="skel">${esc(e.message)}. Reload to try again.</div>`;return}
   BOOKS=META.books.map(B=>normName(B.n));buildIndex();fillBooks();
   document.documentElement.style.setProperty('--fs',S.fs+'px');
-  if(S.ver==='both')S.ver='par';if(isApi()&&!apiVer())S.ver='bsb';PAR=PAR.filter(verOk);if(PAR.length<2)PAR=['bsb','kjv'];drawSeg();$('#origBtn').setAttribute('aria-pressed',S.orig);
+  if(S.ver==='both')S.ver='par';if(isApi()&&!verOk(S.ver))S.ver='bsb';PAR=PAR.filter(verOk);if(PAR.length<2)PAR=['bsb','kjv'];drawSeg();$('#origBtn').setAttribute('aria-pressed',S.orig);
   applyLayout();
   if(!(data&&data.tab)&&layout==='mid')setTab('ctx',false);
   const h=readHash();if(h){S.b=h.b;S.c=h.c;S.v=h.v}
