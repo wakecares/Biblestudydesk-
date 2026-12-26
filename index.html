@@ -1336,7 +1336,8 @@ async function esvChapter(b,c){
     if(!out.paras.length)throw new Error('The ESV relay sent no verses for this chapter.');
     return out})();
   AB.cache.set(k,p);p.catch(()=>AB.cache.delete(k));
-  const esvKeys=[...AB.cache.keys()].filter(x=>x.startsWith('esv|'));if(esvKeys.length>6)AB.cache.delete(esvKeys[0]);
+  // Crossway allows at most 500 verses kept locally: hold only the last two ESV chapters, in memory
+  const esvKeys=[...AB.cache.keys()].filter(x=>x.startsWith('esv|'));while(esvKeys.length>2)AB.cache.delete(esvKeys.shift());
   return p;
 }
 const extChapter=(k,b,c)=>k==='esv'?esvChapter(b,c):abChapter(k.slice(4),bk(b).c,c);
