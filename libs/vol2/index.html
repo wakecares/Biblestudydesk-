@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commentary library 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131116);--ink:light-dark(#1c1916,#ece7e2);--mute:light-dark(#6a635b,#a39b93);--line:light-dark(#e7e2dc,#2c2831);--wash:light-dark(#f5f2ef,#1c1a20);--wine:light-dark(#7a1f2e,#e0798a);--band:light-dark(#6d1a28,#3d0f18);--lapis:light-dark(#2347c8,#9aaeff);--lapisw:light-dark(#e8edff,#232a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--lapis)}
+:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{background:var(--band);color:#fff;padding:14px clamp(16px,4vw,40px) 12px}
+#top h1{font:700 clamp(26px,4vw,38px)/1.1 "Gentium Book Plus",serif;margin:0 0 4px}
+#top p{margin:0 0 12px;opacity:.85;font-size:14.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#top input{flex:1 1 220px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:0 12px;font-size:16px}
+#top input::placeholder{color:rgba(255,255,255,.7)}
+#top .b{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:0 14px;font-weight:600}
+.srcs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.srcs button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;min-height:40px}
+.srcs button[aria-pressed=true]{background:#fff;color:var(--band)}
+body.embedded #top{display:none}
+main{max-width:820px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 60px}
+body.embedded main{padding:4px 2px 12px}
+#status{font-size:13px;color:var(--mute);min-height:18px}
+.scope{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.chip{background:var(--wash);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;min-height:36px}
+.chip[aria-pressed=true]{background:var(--lapisw);color:var(--lapis);border-color:transparent}
+body.embedded .scope{display:none}
+</style>
+<header id="top">
+  <h1>Commentary library 2</h1>
+  <p>Part of your Bible Study Desk: John Calvin (Daniel–Jude), Matthew Poole, John Trapp (Genesis–Philemon).</p>
+  <form class="row" id="f"><input id="q" placeholder="John 3:16, Romans 8, Ruth" aria-label="Passage"><button class="b">Open</button><button type="button" class="b" id="pv" aria-label="Previous chapter">‹</button><button type="button" class="b" id="nx" aria-label="Next chapter">›</button></form>
+  <div class="srcs" id="srcs"></div>
+</header>
+<main>
+  <div class="scope" id="scope"><button class="chip" data-s="verse">This verse</button><button class="chip" data-s="chapter">Whole chapter</button><button class="chip" data-s="book">Book introduction</button></div>
+  <div id="status" aria-live="polite"></div>
+  <style>
+  .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:2px solid var(--wine);padding-bottom:5px;margin:6px 0 10px}
+  .hd h2{margin:0;font:700 18px/1.25 Inter}.hd span{font-size:12.5px;color:var(--mute);text-align:right}
+  .u{margin:0 0 18px}
+  .u h3{font:600 15px/1.3 Inter;color:var(--wine);margin:16px 0 6px}
+  .cm{font:16.5px/1.68 "Gentium Book Plus",Georgia,serif}
+  .cm p{margin:0 0 11px}
+  .cm .an{font-weight:700}
+  .cm .vh{font:700 12.5px Inter;color:var(--wine);margin:14px 0 3px}
+  .cm .fn{font:14px/1.5 Inter;color:var(--mute);background:var(--wash);border-radius:8px;padding:6px 10px}
+  .cm .hh{font:700 15px Inter;margin:14px 0 6px}
+  .cm a{text-decoration:none;border-bottom:1px solid currentColor}
+  .more{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px;min-height:42px;margin:4px 0 12px}
+  .note{color:var(--mute);font-size:14.5px;padding:8px 0}
+  .chs{display:flex;flex-wrap:wrap;gap:6px}
+  .sec{font:700 13px Inter;color:#fff;background:var(--wine);border-radius:6px;padding:4px 10px;margin:16px 0 8px;display:inline-block}
+  .au{font:600 14px Inter;color:var(--wine);margin:14px 0 4px;border-top:1px solid var(--line);padding-top:10px}
+  .au span{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+  .lb{font:700 11px Inter;color:var(--lapis);margin-right:4px}
+  .chs button{min-width:44px}
+  </style>
+  <div id="out"><p class="note">Opening…</p></div>
+</main>
+<script>
+{
+const CFG={"vol":1,"desk":"../../index.html","sources":[{"id":"calvin","name":"John Calvin","work":"Commentaries, Calvin Translation Society (1540s\u201360s)"},{"id":"poole","name":"Matthew Poole","work":"Annotations upon the Holy Bible (1683\u201385)"},{"id":"trapp","name":"John Trapp","work":"A Commentary on the Old and New Testaments (1647\u201356)"}],"routes":{"calvin":{"GEN":0,"EXO":0,"LEV":0,"NUM":0,"DEU":0,"JOS":0,"PSA":0,"ISA":0,"JER":0,"LAM":0,"EZK":0,"DAN":1,"HOS":1,"JOL":1,"AMO":1,"OBA":1,"JON":1,"MIC":1,"NAM":1,"HAB":1,"ZEP":1,"HAG":1,"ZEC":1,"MAL":1,"MAT":1,"MRK":1,"LUK":1,"JHN":1,"ACT":1,"ROM":1,"1CO":1,"2CO":1,"GAL":1,"EPH":1,"PHP":1,"COL":1,"1TH":1,"2TH":1,"1TI":1,"2TI":1,"TIT":1,"PHM":1,"HEB":1,"JAS":1,"1PE":1,"2PE":1,"1JN":1,"JUD":1},"poole":{"GEN":1,"EXO":1,"LEV":1,"NUM":1,"DEU":1,"JOS":1,"JDG":1,"RUT":1,"1SA":1,"2SA":1,"1KI":1,"2KI":1,"1CH":1,"2CH":1,"EZR":1,"NEH":1,"EST":1,"JOB":1,"PSA":1,"PRO":1,"ECC":1,"SNG":1,"ISA":1,"JER":1,"LAM":1,"EZK":1,"DAN":1,"HOS":1,"JOL":1,"AMO":1,"OBA":1,"JON":1,"MIC":1,"NAM":1,"HAB":1,"ZEP":1,"HAG":1,"ZEC":1,"MAL":1,"MAT":1,"MRK":1,"LUK":1,"JHN":1,"ACT":1,"ROM":1,"1CO":1,"2CO":1,"GAL":1,"EPH":1,"PHP":1,"COL":1,"1TH":1,"2TH":1,"1TI":1,"2TI":1,"TIT":1,"PHM":1,"HEB":1,"JAS":1,"1PE":1,"2PE":1,"1JN":1,"2JN":1,"3JN":1,"JUD":1,"REV":1},"trapp":{"GEN":1,"EXO":1,"LEV":1,"NUM":1,"DEU":1,"JOS":1,"JDG":1,"RUT":1,"1SA":1,"2SA":1,"1KI":1,"2KI":1,"1CH":1,"2CH":1,"EZR":1,"NEH":1,"EST":1,"JOB":1,"PSA":1,"PRO":1,"ECC":1,"SNG":1,"ISA":1,"JER":1,"LAM":1,"EZK":1,"DAN":1,"HOS":1,"JOL":1,"AMO":1,"OBA":1,"JON":1,"MIC":1,"NAM":1,"HAB":1,"ZEP":1,"HAG":1,"ZEC":1,"MAL":1,"MAT":1,"MRK":1,"LUK":1,"JHN":1,"ACT":1,"ROM":1,"1CO":1,"2CO":1,"GAL":1,"EPH":1,"PHP":1,"COL":1,"1TH":1,"2TH":1,"1TI":1,"2TI":1,"TIT":1,"PHM":1,"HEB":2,"JAS":2,"1PE":2,"2PE":2,"1JN":2,"2JN":2,"3JN":2,"JUD":2,"REV":2}}};
+const BK=[["GEN","Genesis",50],["EXO","Exodus",40],["LEV","Leviticus",27],["NUM","Numbers",36],["DEU","Deuteronomy",34],["JOS","Joshua",24],["JDG","Judges",21],["RUT","Ruth",4],["1SA","1 Samuel",31],["2SA","2 Samuel",24],["1KI","1 Kings",22],["2KI","2 Kings",25],["1CH","1 Chronicles",29],["2CH","2 Chronicles",36],["EZR","Ezra",10],["NEH","Nehemiah",13],["EST","Esther",10],["JOB","Job",42],["PSA","Psalms",150],["PRO","Proverbs",31],["ECC","Ecclesiastes",12],["SNG","Song of Solomon",8],["ISA","Isaiah",66],["JER","Jeremiah",52],["LAM","Lamentations",5],["EZK","Ezekiel",48],["DAN","Daniel",12],["HOS","Hosea",14],["JOL","Joel",3],["AMO","Amos",9],["OBA","Obadiah",1],["JON","Jonah",4],["MIC","Micah",7],["NAM","Nahum",3],["HAB","Habakkuk",3],["ZEP","Zephaniah",3],["HAG","Haggai",2],["ZEC","Zechariah",14],["MAL","Malachi",4],["MAT","Matthew",28],["MRK","Mark",16],["LUK","Luke",24],["JHN","John",21],["ACT","Acts",28],["ROM","Romans",16],["1CO","1 Corinthians",16],["2CO","2 Corinthians",13],["GAL","Galatians",6],["EPH","Ephesians",6],["PHP","Philippians",4],["COL","Colossians",4],["1TH","1 Thessalonians",5],["2TH","2 Thessalonians",3],["1TI","1 Timothy",6],["2TI","2 Timothy",4],["TIT","Titus",3],["PHM","Philemon",1],["HEB","Hebrews",13],["JAS","James",5],["1PE","1 Peter",5],["2PE","2 Peter",3],["1JN","1 John",5],["2JN","2 John",1],["3JN","3 John",1],["JUD","Jude",1],["REV","Revelation",22]];
+const IDX=Object.fromEntries(BK.map((b,i)=>[b[0],i]));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={src:CFG.sources[0].id,b:'JHN',c:3,v:16,v2:0,scope:'verse'};
+let embed=null,embedded=false,tok=0;const FRAME=new URLSearchParams(location.search).has('frame');if(FRAME){embedded=true;document.body.classList.add('embedded')}
+const cache=new Map();
+function getJSON(p){if(!cache.has(p)){const pr=fetch(p).then(r=>{if(!r.ok)throw new Error('Could not load '+p);return r.json()});cache.set(p,pr);pr.catch(()=>cache.delete(p))}return cache.get(p)}
+const srcInfo=id=>CFG.sources.find(s=>s.id===id)||CFG.sources[0];
+const refName=(b,c,v,v2)=>{const n=BK[IDX[b]][1];return c?`${n} ${c}${v?':'+v+(v2&&v2!==v?'–'+v2:''):''}`:n};
+function parseRange(r){const m=r.match(/^([1-3A-Z]{3})(?:\.(\d+)(?:\.(\d+))?(?:-(?:(\d+)\.)?(\d+))?)?$/);if(!m)return null;
+  const b=m[1],c1=m[2]?+m[2]:0,v1=m[3]?+m[3]:0;let c2=c1,v2=v1;if(m[5]){if(m[4]){c2=+m[4];v2=+m[5]}else if(v1){v2=+m[5]}else{c2=+m[5]}}return {b,c1,v1,c2,v2}}
+const covers=(r,c,v)=>{if(!r||!r.c1)return false;const a=r.c1*1000+(r.v1||0),z=r.c2*1000+(r.v2||999),x=c*1000+v;return x>=a&&x<=z};
+function rich(t,showRef){
+  return esc(t).replace(/⟦([^|⟧]+)\|([^⟧]*)⟧/g,(m,ref,lab)=>/^[1-3A-Z]{3}(\.\d+){0,2}(-[\d.]+)?$/.test(ref)?`<a href="#" data-ref="${ref}">${lab}</a>`:lab).replace(/\n/g,'<br>');
+}
+const SEC={overview:'Overview',exposition:'Exposition',notes:'Explanatory notes and quaint sayings',hints:'Hints to the village preacher'};
+function parasHTML(list){
+  let ps='',pa='';
+  return list.map(p=>{
+    let pre='';
+    if(p.s&&p.s!==ps){pre+=`<div class="sec">${esc(SEC[p.s]||p.s)}</div>`;ps=p.s;pa=''}
+    const who=(p.au||'')+'|'+(p.w||'');
+    if(p.au&&who!==pa){pre+=`<div class="au">${esc(p.au)}<span>${esc([p.w,p.vi].filter(Boolean).join(' · '))}</span></div>`;pa=who}
+    if(p.h)return pre+`<p class="hh">${rich(p.t)}</p>`;
+    if(p.f)return pre+`<p class="fn">${p.l?`<b>${esc(p.l)}</b> `:''}${rich(p.t)}</p>`;
+    return pre+`<p>${p.l&&!p.f?`<sup class="lb">${esc(p.l)}</sup>`:''}${p.a?`<span class="an">${esc(p.a)}.</span> `:''}${rich(p.t)}</p>`;
+  }).join('');
+}
+async function chapterUnits(src,b,c){
+  const man=await getJSON(`data/${src}/manifest.json`);const parts=man[b];if(!parts)return null;
+  const part=parts.find(([a,z])=>c>=a&&c<=z);if(!part)return [];
+  const d=await getJSON(`data/${src}/${b}-${part[2]}.json`);return d[String(c)]||[];
+}
+function header(src,label){const s=srcInfo(src);return `<div class="hd"><h2>${esc(s.name)} · ${esc(label)}</h2><span>${esc(s.work)}</span></div>`}
+async function render(){
+  const my=++tok,{src,b,c,v,v2,scope}=S,s=srcInfo(src);
+  document.querySelectorAll('#srcs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.src===src));
+  document.querySelectorAll('#scope .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===scope));
+  if(!embedded){$('#q').value=refName(b,scope==='book'?0:c,scope==='verse'?v:0,v2);try{history.replaceState(null,'',`#${src}-${b.toLowerCase()}${scope!=='book'?'-'+c:''}${scope==='verse'&&v?'-'+v:''}`)}catch(e){}}
+  $('#status').textContent=`Loading ${s.name}…`;
+  let html='';
+  try{
+    const man=await getJSON(`data/${src}/manifest.json`);
+    const rt=(CFG.routes[src]||{})[b];
+    if(!man[b]){const dl=`${CFG.desk}#${BK[IDX[b]][1].toLowerCase().replace(/ /g,'-')}-${c}${scope==='verse'&&v?'-'+v:''}`;
+      html=header(src,refName(b))+(rt===undefined?`<p class="note">${esc(s.name)} did not write on ${esc(BK[IDX[b]][1])}.</p>`:`<p class="note">${esc(s.name)} on ${esc(BK[IDX[b]][1])} is in another volume of the library. <a href="${esc(dl)}">Open it from your Study Desk</a>.</p>`)}
+    else if(scope==='book'){
+      const intro=await chapterUnits(src,b,0);
+      html=header(src,refName(b)+' · introduction');
+      html+=(intro&&intro.length)?intro.map(u=>`<div class="u cm">${u[2]?`<h3>${esc(u[2])}</h3>`:''}${parasHTML(u[3])}</div>`).join(''):`<p class="note">No book introduction in this commentary. Pick a chapter:</p>`;
+      html+=`<div class="chs">${Array.from({length:BK[IDX[b]][2]},(_,i)=>`<button class="chip" data-ch="${i+1}">${i+1}</button>`).join('')}</div>`;
+    }else{
+      const units=await chapterUnits(src,b,c);
+      if(my!==tok)return;
+      const label=refName(b,c,scope==='verse'?v:0,v2);
+      html=header(src,label);
+      if(!units||!units.length){html+=`<p class="note">No comment on ${esc(refName(b,c))} in ${esc(s.name)}.</p>`}
+      else if(scope==='chapter'){
+        html+=units.map(u=>unitHTML(u,c)).join('');
+      }else{
+        const lo=v,hi=Math.max(v,v2||v);let any=false;
+        units.forEach(u=>{const r=parseRange(u[0]);if(!r||u[1]!==2)return;
+          let hit=false;for(let x=lo;x<=hi;x++)if(covers(r,c,x))hit=true;if(!hit)return;any=true;
+          html+=unitHTML(u,c,lo,hi)});
+        if(!any)html+=`<p class="note">${esc(s.name)} has no note on this exact verse. <button class="chip" data-s="chapter">Read the whole chapter</button></p>`;
+      }
+    }
+  }catch(e){html=`<p class="note">${esc(e.message)}. Check your connection and try again.</p>`}
+  if(my!==tok)return;
+  $('#out').innerHTML=html;$('#status').textContent='';
+  if(!embedded)window.scrollTo({top:0});
+  embed?.fit?.(true);
+}
+function unitHTML(u,c,lo,hi){
+  const [range,kind,title,ps]=u,r=parseRange(range);
+  const multi=r&&(r.c2!==r.c1||r.v2!==r.v1);
+  let shown=ps,trimmed=false;
+  if(lo){
+    const hasV=ps.some(p=>p.v);
+    if(hasV){let cur=r&&r.v1||0;shown=ps.filter(p=>{if(p.v)cur=p.v;return cur>=lo&&cur<=(p.ve&&p.ve>hi?p.ve:hi)||(p.ve&&lo>=cur&&lo<=p.ve)})}
+    else if(multi&&ps.length>8){
+      const want=new RegExp(`⟦${r.c1===r.c2?'':''}[1-3A-Z]{3}\\.${c}\\.(\\d+)(?:-(\\d+))?\\|`,'g');
+      const idx=[];ps.forEach((p,i)=>{let m;want.lastIndex=0;while((m=want.exec(p.t))){const a=+m[1],z=m[2]?+m[2]:a;if(hi>=a&&lo<=z&&p.t.includes('⟦'+range.split('.')[0]+'.')){idx.push(i);break}}});
+      if(idx.length){const keep=new Set();idx.forEach(i=>{keep.add(i);keep.add(i+1);keep.add(i+2)});shown=ps.filter((_,i)=>keep.has(i));trimmed=true}
+      else{shown=ps.slice(0,8);trimmed=true}
+    }
+  }
+  if(!shown.length)return '';
+  const lab=r&&r.v1?`${r.c1}:${r.v1}${multi?'–'+(r.c2!==r.c1?r.c2+':':'')+r.v2:''}`:kind===1?'Chapter introduction':'';
+  const id='u'+Math.random().toString(36).slice(2,8);
+  return `<div class="u cm" id="${id}">${title?`<h3>${esc(title)}</h3>`:''}${lab&&kind===2?`<div class="vh">${esc(lab)}</div>`:kind===1?`<div class="vh">Chapter introduction</div>`:''}${parasHTML(shown)}${trimmed?`<button class="more" data-full="${esc(range)}">Read the whole section (${ps.length} paragraphs)</button>`:''}</div>`;
+}
+async function showFull(range,btn){
+  const r=parseRange(range);const units=await chapterUnits(S.src,r.b,r.c1);const u=(units||[]).find(x=>x[0]===range);if(!u)return;
+  const box=btn.closest('.u');box.outerHTML=unitHTML(u,r.c1);embed?.fit?.(true);
+}
+function go(ref){const r=parseRange(ref);if(!r)return;
+  if(embedded){if(FRAME)parent.postMessage({sdlib:1,go:ref},'*');else embed?.emit?.({go:ref});return}
+  Object.assign(S,{b:r.b,c:r.c1||1,v:r.v1||0,v2:0,scope:r.v1?'verse':r.c1?'chapter':'book'});render()}
+const ALIAS={ps:'PSA',psalm:'PSA',jn:'JHN',joh:'JHN',mt:'MAT',mk:'MRK',lk:'LUK',rom:'ROM',rev:'REV',phil:'PHP',phlm:'PHM',jas:'JAS',song:'SNG',songofsongs:'SNG',ezek:'EZK',judg:'JDG',jude:'JUD'};
+function parseInput(q){
+  const m=q.trim().match(/^((?:[1-3]\s*)?[a-z][a-z .]*?)\s*(\d+)?(?:\s*[:.]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?$/i);if(!m)return null;
+  const n=m[1].toLowerCase().replace(/[.\s]/g,'');let b=ALIAS[n];
+  if(!b){const i=BK.findIndex(x=>x[1].toLowerCase().replace(/\s/g,'')===n);if(i>=0)b=BK[i][0]}
+  if(!b){const i=BK.findIndex(x=>x[1].toLowerCase().replace(/\s/g,'').startsWith(n)||x[0].toLowerCase()===n);if(i>=0)b=BK[i][0]}
+  if(!b)return null;let c=m[2]?+m[2]:0,v=m[3]?+m[3]:0;if(BK[IDX[b]][2]===1&&c>1&&!v){v=c;c=1}
+  return {b,c,v,v2:m[4]?+m[4]:0,scope:v?'verse':c?'chapter':'book'};
+}
+function readHash(){const h=location.hash.slice(1).toUpperCase().split('-');if(h.length<2)return;const src=h[0].toLowerCase();if(!CFG.sources.some(s=>s.id===src))return;const b=h[1];if(!(b in IDX))return;
+  const c=h[2]?+h[2]:0,v=h[3]?+h[3]:0;Object.assign(S,{src,b,c:c||1,v,v2:0,scope:v?'verse':c?'chapter':'book'})}
+function step(d){let i=IDX[S.b],c=S.c+d;if(c<1){if(i===0)return;i--;c=BK[i][2]}else if(c>BK[i][2]){if(i===65)return;i++;c=1}Object.assign(S,{b:BK[i][0],c,v:0,v2:0,scope:'chapter'});render()}
+function applyInput(inp){if(!inp||typeof inp!=='object')return;const b=String(inp.b||'').toUpperCase();if(!(b in IDX))return;
+  const src=CFG.sources.some(s=>s.id===inp.src)?inp.src:S.src;
+  Object.assign(S,{src,b,c:Math.max(1,+inp.c||1),v:Math.max(0,+inp.v||0),v2:Math.max(0,+inp.v2||0),scope:['verse','chapter','book'].includes(inp.scope)?inp.scope:'chapter'});
+  if(S.scope==='verse'&&!S.v)S.scope='chapter';render()}
+$('#srcs').innerHTML=CFG.sources.map(s=>`<button data-src="${s.id}" aria-pressed="false">${esc(s.name)}</button>`).join('');
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-ref]');if(a){e.preventDefault();go(a.dataset.ref);return}
+  const sb=e.target.closest('[data-src]');if(sb){S.src=sb.dataset.src;render();return}
+  const sc=e.target.closest('[data-s]');if(sc){S.scope=sc.dataset.s;if(S.scope==='verse'&&!S.v)S.v=1;render();return}
+  const ch=e.target.closest('[data-ch]');if(ch){Object.assign(S,{c:+ch.dataset.ch,v:0,scope:'chapter'});render();return}
+  const fu=e.target.closest('[data-full]');if(fu){showFull(fu.dataset.full,fu);return}
+});
+$('#f').addEventListener('submit',e=>{e.preventDefault();const r=parseInput($('#q').value);if(!r){$('#status').textContent='Try a reference like “John 3:16”, “Psalm 23” or “Ruth”.';return}Object.assign(S,r);if(!S.c)S.c=1;render()});
+$('#pv').addEventListener('click',()=>step(-1));$('#nx').addEventListener('click',()=>step(1));
+addEventListener('hashchange',()=>{if(!embedded||FRAME){readHash();render()}});
+if(FRAME){const post=()=>parent.postMessage({sdlib:1,h:Math.ceil(document.body.offsetHeight+24)},'*');new ResizeObserver(post).observe(document.body);addEventListener('load',post)}
+readHash();render();
+(async()=>{try{embed=await window.claude?.use?.('embed')}catch(e){embed=null}
+  const inp=embed?.input?.();if(inp){embedded=true;document.body.classList.add('embedded');applyInput(inp)}
+  embed?.onInput?.(x=>{if(x){embedded=true;document.body.classList.add('embedded');applyInput(x)}});
+})();
+}
+</script>
+</body>
+</html>
