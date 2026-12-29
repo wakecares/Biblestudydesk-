@@ -119,9 +119,8 @@ body.narrow #setting,body.mid #setting{display:block}
 <div id="bar">
   <button id="back"></button>
   <button class="tool" id="origBtn" aria-pressed="false">Hebrew / Greek line</button>
-  <button class="tool" id="fsDown" aria-label="Smaller text">A−</button>
-  <button class="tool" id="fsUp" aria-label="Larger text">A+</button>
   <button class="tool" id="advBtn">Search tools</button>
+  <button class="tool" id="planBtn">Reading plan</button>
   <button class="tool" id="setBtn" aria-label="Settings">⚙ Settings</button>
 </div>
 <h1 id="ch-title">Loading…</h1>
@@ -138,6 +137,7 @@ body.narrow #setting,body.mid #setting{display:block}
     <button role="tab" data-tab="comm">Commentary</button>
     <button role="tab" data-tab="tsk">Connections</button>
     <button role="tab" data-tab="ver">Versions</button>
+    <button role="tab" data-tab="notes">Notes</button>
   </div>
   <div class="pbody" id="pbody">
     <section class="pane" id="p-ctx"></section>
@@ -145,6 +145,7 @@ body.narrow #setting,body.mid #setting{display:block}
     <section class="pane" id="p-comm"></section>
     <section class="pane" id="p-tsk"></section>
     <section class="pane" id="p-ver"></section>
+    <section class="pane" id="p-notes"></section>
   </div>
 </aside>
 </div>
@@ -181,6 +182,7 @@ body.narrow.shopen #main{padding-bottom:calc(var(--shf,.5)*100vh + 40px)}
   <button data-tab="comm"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z M8 11h8M8 15h8"/></svg>Commentary</button>
   <button data-tab="tsk"><svg viewBox="0 0 24 24"><path d="M6 6a3 3 0 1 0 0 .01M18 18a3 3 0 1 0 0 .01M18 6a3 3 0 1 0 0 .01M8.5 7.5l7 9M9 6h6"/></svg>Links</button>
   <button data-tab="ver"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Versions</button>
+  <button data-tab="notes"><svg viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></svg>Notes</button>
 </nav>
 <div id="scrim"></div>
 <div id="sheet" role="dialog" aria-label="Study tools">
@@ -310,6 +312,55 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px;min-height:28
 #top .seg .parb{border-left:1px solid rgba(255,255,255,.35)}
 .flashn{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#1d1b19;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;max-width:min(92vw,420px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
 .flashn.show{opacity:1;transform:translate(-50%,0)}
+body.narrow #dock button{font-size:11.5px;padding:0;min-width:0}
+#tabs button{padding-left:6px;padding-right:6px;font-size:13px}
+.vs.hl-y{background:rgba(245,213,71,.42)}.vs.hl-g{background:rgba(127,210,143,.38)}.vs.hl-b{background:rgba(127,178,255,.36)}.vs.hl-p{background:rgba(255,156,200,.38)}
+.vs.hl{box-shadow:0 0 0 2px transparent;border-radius:4px}.vs.hl.sel{box-shadow:0 0 0 3px var(--lapis)}
+.nmk{border:0;background:var(--lapisw);color:var(--lapis);font:700 12px Inter;border-radius:6px;padding:0 5px;margin:0 3px 0 1px;vertical-align:super;line-height:1.5;cursor:pointer}
+#vbar{flex-direction:column;align-items:stretch;gap:6px}
+#vbar .vb1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#vbar .vb2{display:flex;gap:8px;flex-wrap:wrap}
+#vbar .vb1 b{flex:1 1 auto;min-width:5em}
+.hlpick{display:flex;gap:6px;align-items:center}
+#vbar .hlb{width:30px;height:30px;min-height:30px;border-radius:50%;padding:0;background:var(--c);border:2px solid rgba(255,255,255,.7)}
+#vbar .hlb[aria-pressed=true]{box-shadow:0 0 0 3px #fff;border-color:var(--ink)}
+#vbar .hlx{background:transparent;color:inherit;font-size:18px;line-height:1}
+#vbar .vnb{border:1px solid currentColor}
+body.mid #vbar.show,body.wide #vbar.show{display:flex;position:fixed;bottom:16px;left:16px;right:calc(410px + 16px);max-width:560px}
+body.wide #vbar.show{left:336px;right:calc(430px + 16px)}
+body.mid #vbar .vb2,body.wide #vbar .vb2{display:none}
+#planBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:28px 0 0;max-width:760px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--wash);font-family:Inter,system-ui,sans-serif}
+#planBar .pbt{flex:1 1 100%;font-size:13.5px;font-weight:600;color:var(--mute)}
+#planBar .pbtn{min-height:40px}
+.ghintro{margin:0 0 12px;padding-left:1.4em;line-height:1.7}
+.ghl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.ghh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ghbar{height:6px;border-radius:3px;background:var(--wash);margin:8px 0 2px;overflow:hidden}.ghbar i{display:block;height:100%;background:var(--lapis)}
+.ghd{margin-top:10px}.ghd summary{font-size:13.5px;color:var(--lapis);cursor:pointer;min-height:32px;display:flex;align-items:center}
+.ghgrid select{margin:8px 0;max-width:100%}
+.ghchips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}
+.ghbk{flex-basis:100%;font:600 12.5px Inter;color:var(--mute);margin-top:8px}
+.ghc{min-width:36px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:600;color:var(--ink)}
+.ghc.on{background:var(--lapis);border-color:var(--lapis);color:#fff}
+.nlist{list-style:none;margin:0;padding:0}.nrow{padding:9px 0;border-top:1px solid var(--line)}.nrow:first-child{border-top:0}
+.nh{display:flex;align-items:center;gap:8px}.nh .r{flex:1;text-align:left;background:none;border:0;padding:0;color:var(--lapis);font-weight:600;font-size:15px;min-height:32px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.nt{white-space:pre-wrap;font-size:15px;margin-top:4px}
+#notesQ,#dictQ,#syncIn{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:0 0 8px}
+#noteTa{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:10px;resize:vertical}
+.nq{margin:12px 0 0;padding:8px 12px;border-left:3px solid var(--lapis);background:var(--wash);border-radius:0 8px 8px 0;font-size:15px}
+.synccode{font:700 20px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.04em;padding:10px 12px;background:var(--wash);border-radius:10px;user-select:all;-webkit-user-select:all;word-break:break-all}
+.syncerr{color:var(--wine);font-weight:600}
+.steps{padding-left:1.3em;margin:0 0 6px;line-height:1.55}.steps li{margin-bottom:6px}
+.pdict{margin:4px 0 8px}.pdict a{font-size:14px}
+.dictart{font-size:15.5px;line-height:1.6}.dictart h4{font:700 15px Inter;margin:16px 0 6px;color:var(--wine)}.dictart h5{font:600 14px Inter;margin:12px 0 4px}
+.dictart blockquote{margin:8px 0;padding-left:12px;border-left:3px solid var(--line)}.dictart .li{margin:4px 0 4px 1em}.dictart .sc{font-variant:small-caps}
+.dictnote{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.edlist{list-style:none;margin:0;padding:0}.edlist li{border-top:1px solid var(--line)}.edlist li:first-child{border-top:0}
+.edl{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 0;font-size:14.5px;line-height:1.35;color:var(--ink)}
+.edw{display:block;font:600 12px Inter;color:var(--lapis);margin-bottom:2px}
+.edh{margin:0 0 10px;font-size:19px;line-height:1.3}
+.edtx{font-size:16px;line-height:1.65}.edtx p{margin:0 0 12px}.edtx .grk{font-style:normal}.edtx table{font-size:14px;border-collapse:collapse;margin:8px 0}.edtx td{border:1px solid var(--line);padding:3px 6px;vertical-align:top}
+.edtx a.hit{background:var(--lapisw);box-shadow:0 0 0 2px var(--lapisw);border-radius:3px;font-weight:600}
 
 .setg{padding:14px 0;border-top:1px solid var(--line)}.setg:first-child{border-top:0}
 .setg h4{margin:0 0 10px;font:700 14px Inter;color:var(--wine)}
@@ -438,8 +489,8 @@ function writeHash(){const h=`#${slug(S.b)}-${S.c}${S.v?'-'+S.v:''}`;if(location
 function save(){try{localStorage.setItem('sd.pos',JSON.stringify({b:S.b,c:S.c,ver:S.ver,fs:S.fs,orig:S.orig,cm:S.cm}))}catch(e){}}
 
 /* ---------- layout ---------- */
-const PANES=['ctx','word','comm','tsk','ver'];
-const TABNAMES={ctx:'Context',word:'Word',comm:'Commentary',tsk:'Connections',ver:'Versions'};
+const PANES=['ctx','word','comm','tsk','ver','notes'];
+const TABNAMES={ctx:'Context',word:'Word',comm:'Commentary',tsk:'Connections',ver:'Versions',notes:'Notes'};
 function applyLayout(){
   const w=innerWidth,L=w>=1240?'wide':w>=820?'mid':'narrow';
   if(L===layout)return;if(layout)dropEmbeds();layout=L;document.body.className=L;
@@ -460,7 +511,7 @@ function setTab(t,render=true){
   $$('#dock [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t&&$('#sheet').classList.contains('open')));
   if(render)renderTab(t);
 }
-function renderTab(t){({ctx:renderCtx,word:renderWord,comm:renderComm,tsk:renderTsk,ver:renderVer})[t]()}
+function renderTab(t){({ctx:renderCtx,word:renderWord,comm:renderComm,tsk:renderTsk,ver:renderVer,notes:renderNotes})[t]()}
 /* phone panel: opens at half height (or where you last left it); drag the top bar to resize */
 let SHF=.5;try{const f=+localStorage.getItem('sd.shf');if(f>=.25&&f<=.95)SHF=f}catch(e){}
 const sheetOpen=()=>$('#sheet').classList.contains('open');
@@ -1222,6 +1273,7 @@ async function renderVer(){
   const pick=VERS.filter(x=>MYV.includes(x[0]));
   let h=`<div class="src"><h4>${esc(target)}</h4><span>${v?'this verse':'whole chapter'}</span></div>
    <div class="chips" role="group" aria-label="Versions to compare">${VERS.map(([k,sh])=>`<button class="chip ${MYV.includes(k)?'on':''}" data-myv="${k}" aria-pressed="${MYV.includes(k)}">${MYV.includes(k)?'✓ ':''}${esc(sh)}</button>`).join('')}</div>
+   ${typeof settingsExtra==='function'?'':`<a class="lib libx" href="https://wakecares.github.io/Biblestudydesk-/" target="_blank" rel="noopener" style="margin:10px 0 4px"><b>Read ESV, NIV, NLT and NASB inside your own desk</b><small>Your full Study Desk at wakecares.github.io</small><span class="go">↗</span></a>`}
    ${pick.length?`<div class="btnrow"><a class="pbtn" href="${bg(pick.map(x=>x[0]).join(';'))}" target="_blank" rel="noopener">${pick.length>1?'Compare ':'Read '}${esc(target)} in ${esc(pick.map(x=>x[1]).join(' · '))} ↗</a></div>`:'<p class="small muted">Tap the versions you want above.</p>'}
    <div class="libs" style="margin-top:6px">${pick.map(([k,sh,full])=>`<a class="lib" href="${bg(k)}" target="_blank" rel="noopener"><b>${esc(sh)}</b><small>${esc(full)}</small><span class="go">↗</span></a>`).join('')}</div>
    <p class="small muted">These links always open on the ${v?'verse':'chapter'} you're reading, so you can keep coming back here as you move through the Bible. These buttons open Bible Gateway. Versions you add from API.Bible show above, inside the desk. Your choice of versions is remembered.${v?'':' Tap a verse number to compare a single verse.'}</p>`;
@@ -1258,7 +1310,6 @@ function bind(){
   
   $('#origBtn').addEventListener('click',()=>{S.orig=!S.orig;$('#origBtn').setAttribute('aria-pressed',S.orig);save();$('#reader').dataset.ready='';show(S.b,S.c,S.v)});
   const setFs=d=>{S.fs=Math.max(15,Math.min(28,S.fs+d));document.documentElement.style.setProperty('--fs',S.fs+'px');save()};
-  $('#fsUp').addEventListener('click',()=>setFs(1));$('#fsDown').addEventListener('click',()=>setFs(-1));
   $('#setBtn').addEventListener('click',openSettings);themeColor();
   document.addEventListener('click',e=>{const tp=e.target.closest('[data-theme-pick]');if(tp){setTheme(tp.dataset.themePick);return}
     const fb=e.target.closest('[data-fsbtn]');if(fb){setFs(+fb.dataset.fsbtn);const v=$('#fsVal');if(v)v.textContent=S.fs+'px'}});
@@ -1340,8 +1391,8 @@ function setTheme(id){THEME=id;const r=document.documentElement;if(id==='auto')d
 function openSettings(){
   openDlg('Settings',`<div class="setg"><h4>Theme</h4><div class="themes" role="group" aria-label="Theme">${THEMES.map(([id,n,d,sw])=>`<button class="thm ${THEME===id?'on':''}" data-theme-pick="${id}" aria-pressed="${THEME===id}"><span class="sw">${sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}</div></div>
    <div class="setg"><h4>Text size</h4><div class="fsrow"><button class="pbtn alt" data-fsbtn="-1" aria-label="Smaller text">A−</button><span id="fsVal">${S.fs}px</span><button class="pbtn alt" data-fsbtn="1" aria-label="Larger text">A+</button></div></div>
-   ${typeof settingsExtra==='function'?settingsExtra():''}
-   <p class="small muted" style="margin:6px 0 0">Your choices are saved on this device.</p>`);
+   ${typeof settingsExtra==='function'?settingsExtra():`<div class="setg"><h4>Bible versions</h4><p class="small" style="margin:0 0 10px">This copy inside Claude has the BSB and KJV. Your own desk has the ESV, NIV, NLT and NASB 1995 too.</p><a class="lib libx" href="https://wakecares.github.io/Biblestudydesk-/" target="_blank" rel="noopener"><b>Open my full desk</b><small>wakecares.github.io/Biblestudydesk-</small><span class="go">↗</span></a></div>`}
+   `);
 }
 /* ---------- your own copy: versions from API.Bible, commentaries in place ---------- */
 const AB={key:'',vers:[],cache:new Map(),list:null,esv:''};
@@ -1561,6 +1612,356 @@ async function apiWordTap(el){
   openDlg(`Which word is “${word}”?`,`<p class="small muted" style="margin:10px 0">The ${esc(ver)} doesn't tag its words, so here are the ${heb?'Hebrew':'Greek'} words of ${esc(refStr(S.b,S.c,v))} in order${likely.size?', with the likely match first':''}. Tap the one you mean.</p>
     <div class="sugg">${cands.slice().sort((a,b)=>(likely.has(b.sp)-likely.has(a.sp))||(a.sp-b.sp)).map(c=>`<button class="sg" data-pickw="${v}.${c.ti}"><b class="${heb?'heb':'grk'}">${esc(c.orig)}</b> <span class="muted small">${esc(c.tr)}</span> · “${esc(c.eng||'—')}”${c.gl?` <span class="muted small">(${esc(c.gl)})</span>`:''}${likely.has(c.sp)?' <span class="tag">likely</span>':''}</button>`).join('')}</div>`);
 }
+
+/* ---------- notes, highlights, reading plan, sync, Bible dictionary, Edersheim ---------- */
+/* Everything you make (notes, highlights, plan check-offs) lives in one small record, DOC.
+   Each entry carries the time it changed, so two devices can merge: the newer change wins. */
+const DOC_KEY='sd.doc';
+let DOC={items:{}};try{const x=JSON.parse(localStorage.getItem(DOC_KEY)||'null');if(x&&x.items)DOC=x}catch(e){}
+let LT=0;Object.values(DOC.items).forEach(x=>{if(x&&x.t>LT)LT=x.t});
+const nowT=()=>LT=Math.max(Date.now(),LT+1);
+let docTimer=0;
+function docPersist(){clearTimeout(docTimer);docTimer=setTimeout(()=>{try{localStorage.setItem(DOC_KEY,JSON.stringify(DOC))}catch(e){}},150)}
+function docFlush(){clearTimeout(docTimer);try{localStorage.setItem(DOC_KEY,JSON.stringify(DOC))}catch(e){}}
+addEventListener('pagehide',docFlush);
+const dget=k=>{const x=DOC.items[k];return x&&!x.d?x.v:undefined};
+function dset(k,v){DOC.items[k]=(v===undefined||v===null||v==='')?{d:1,t:nowT()}:{v,t:nowT()};docPersist();syncSoon()}
+const dkeys=p=>Object.keys(DOC.items).filter(k=>k.startsWith(p)&&!DOC.items[k].d);
+
+/* settings that follow you between devices (not text size or where you are reading) */
+const WATCH={'sd.abkey':'cfg:abkey','sd.abv':'cfg:abv','sd.esvurl':'cfg:esvurl','sd.theme':'cfg:theme','sd.par':'cfg:par','sd.vers':'cfg:vers'};
+let APPLYING=false;
+{const _set=Storage.prototype.setItem,_rm=Storage.prototype.removeItem;
+ Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&WATCH[k]&&!APPLYING){const cur=DOC.items[WATCH[k]];if(!cur||cur.d||cur.v!==String(v))dset(WATCH[k],String(v))}};
+ Storage.prototype.removeItem=function(k){_rm.call(this,k);if(this===localStorage&&WATCH[k]&&!APPLYING&&dget(WATCH[k])!==undefined)dset(WATCH[k],null)};
+ // what this device already had counts as very old, so a device you link to wins at first
+ for(const [lk,dk] of Object.entries(WATCH)){const v=localStorage.getItem(lk);if(v!==null&&!DOC.items[dk])DOC.items[dk]={v,t:1}}
+}
+
+/* ---------- highlights and notes ---------- */
+const HLC={y:['Yellow','#f5d547'],g:['Green','#7fd28f'],b:['Blue','#7fb2ff'],p:['Pink','#ff9cc8']};
+const vkey=(b,c,v)=>`${b}.${c}.${v}`;
+function decorate(){
+  const r=$('#reader');if(!r||!META)return;
+  const pre=`${S.b}.${S.c}.`;
+  r.querySelectorAll('.vs.hl').forEach(e=>{e.classList.remove('hl','hl-y','hl-g','hl-b','hl-p')});
+  r.querySelectorAll('.nmk').forEach(e=>e.remove());
+  dkeys('h:'+pre).forEach(k=>{const v=k.slice(2+pre.length),c=dget(k);r.querySelectorAll(`.vs[data-v="${v}"]`).forEach(e=>e.classList.add('hl','hl-'+c))});
+  dkeys('n:'+pre).forEach(k=>{const v=k.slice(2+pre.length);r.querySelectorAll(`.vs[data-v="${v}"]`).forEach(e=>{const vn=e.querySelector('.vn');const m=document.createElement('button');m.className='nmk';m.dataset.nv=v;m.setAttribute('aria-label','Open note');m.textContent='✎';(vn||e).insertAdjacentElement(vn?'afterend':'afterbegin',m)})});
+  drawVbar();planBar();
+}
+new MutationObserver(()=>decorate()).observe(document.getElementById('reader'),{childList:true});
+function drawVbar(){
+  const bar=$('#vbar');if(!bar)return;
+  if(!bar.dataset.x){bar.dataset.x='1';const ref=bar.querySelector('#vbarRef'),goes=[...bar.querySelectorAll('[data-go]')];
+    bar.innerHTML=`<div class="vb1"><b id="vbarRef"></b><span class="hlpick" role="group" aria-label="Highlight">${Object.entries(HLC).map(([k,[n,c]])=>`<button class="hlb" data-hl="${k}" style="--c:${c}" aria-label="${n} highlight"></button>`).join('')}<button class="hlb hlx" data-hl="x" aria-label="Remove highlight">×</button></span><button class="vnb" data-vnote>✎ Note</button></div><div class="vb2"></div>`;
+    goes.forEach(g=>bar.querySelector('.vb2').appendChild(g));bar.querySelector('#vbarRef').textContent=ref?ref.textContent:''}
+  const cur=S.v?dget('h:'+vkey(S.b,S.c,S.v)):'';
+  bar.querySelectorAll('[data-hl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.hl===cur));
+  const nb=bar.querySelector('[data-vnote]');if(nb)nb.textContent=S.v&&dget('n:'+vkey(S.b,S.c,S.v))?'✎ Edit note':'✎ Note';
+}
+{const _mv=markVerse;markVerse=function(v,scroll){_mv(v,scroll);drawVbar()}}
+function verseText(v){const e=$(`#reader .vs[data-v="${v}"]`);if(!e)return '';const c=e.cloneNode(true);c.querySelectorAll('.vn,.nmk,.fnt,.fn,.lab,.ol').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()}
+function setHl(c){if(!S.v)return;const k='h:'+vkey(S.b,S.c,S.v);dset(k,c==='x'||dget(k)===c?null:c);decorate();if(S.tab==='notes')renderNotes()}
+let noteRef=null,noteTimer=0;
+function openNote(b,c,v){
+  noteRef={b,c,v};const k='n:'+vkey(b,c,v),txt=dget(k)||'';
+  const vt=(b===S.b&&c===S.c)?verseText(v):'';
+  openDlg('Note · '+refStr(b,c,v),`${vt?`<blockquote class="nq">${esc(vt)}</blockquote>`:''}<textarea id="noteTa" rows="8" placeholder="Write what you see in this verse…">${esc(txt)}</textarea>
+    <div class="btnrow"><button class="pbtn" data-notedone>Done</button>${txt?'<button class="pbtn alt" data-notedel>Delete note</button>':''}<button class="pbtn alt" data-ref="${b}.${c}.${v}">Go to verse</button></div><p class="small muted" style="margin:8px 0 0">Saved as you type.</p>`);
+  setTimeout(()=>{const t=$('#noteTa');if(t&&!txt)t.focus()},60);
+}
+function saveNote(){if(!noteRef)return;const t=$('#noteTa');if(!t)return;const k='n:'+vkey(noteRef.b,noteRef.c,noteRef.v),v=t.value.replace(/\s+$/,'');if((dget(k)||'')===v)return;dset(k,v||null);if(noteRef.b===S.b&&noteRef.c===S.c)decorate();if(S.tab==='notes')renderNotes()}
+const refSort=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]};
+function myMarks(){const m=new Map();
+  dkeys('h:').forEach(k=>{const r=k.slice(2);m.set(r,{...(m.get(r)||{}),h:dget(k)})});
+  dkeys('n:').forEach(k=>{const r=k.slice(2);m.set(r,{...(m.get(r)||{}),n:dget(k),t:DOC.items[k].t})});
+  return m}
+let notesQ='';
+function renderNotes(){
+  const el=$('#p-notes');if(!el||!META)return;
+  const M=myMarks(),pre=`${S.b}.${S.c}.`;
+  const row=notesRow;
+  const here=[...M.keys()].filter(r=>r.startsWith(pre)).sort(refSort);
+  const all=[...M.entries()].filter(([,x])=>x.n).sort((a,b)=>refSort(a[0],b[0]));
+  const found=notesFound(all);
+  const hlCount=[...M.values()].filter(x=>x.h).length;
+  el.innerHTML=`<div class="card"><p class="kicker">${esc(bk(S.b).n)} ${S.c}</p>${here.length?`<ul class="nlist">${here.map(r=>row(r,M.get(r))).join('')}</ul>`:'<p class="small muted" style="margin:0">Tap a verse number, then pick a color or tap “Note”.</p>'}</div>
+   <div class="card"><p class="kicker">All my notes · ${all.length} ${all.length===1?'note':'notes'}, ${hlCount} ${hlCount===1?'highlight':'highlights'}</p>
+   ${all.length?`<input id="notesQ" type="search" placeholder="Search my notes" value="${esc(notesQ)}" autocomplete="off"><ul class="nlist" id="notesAll">${found.slice(0,200).map(([r,x])=>row(r,x)).join('')||'<li class="small muted">No notes match.</li>'}</ul>
+   <div class="btnrow"><button class="pbtn alt" data-nexport="copy">Copy all notes</button><button class="pbtn alt" data-nexport="file">Download notes</button></div>`:'<p class="small muted" style="margin:0">Your notes from every chapter will gather here.</p>'}
+   <p class="small muted" style="margin:10px 0 0">${SYNC.code?'Synced with your other devices.':'Saved on this device. Turn on sync in Settings to see them on your other devices.'}</p></div>`;
+}
+function notesFound(all){const q=notesQ.trim().toLowerCase();return q?all.filter(([r,x])=>x.n.toLowerCase().includes(q)||refStr(...r.split('.').map(Number)).toLowerCase().includes(q)):all}
+function notesRow(r,x){const [b,c,v]=r.split('.').map(Number);return `<li class="nrow"><div class="nh">${x.h?`<i class="dot" style="background:${HLC[x.h][1]}"></i>`:''}<button class="r" data-ref="${r}">${esc(refStr(b,c,v))}</button><button class="chip" data-nedit="${r}">${x.n?'Edit':'Add note'}</button></div>${x.n?`<div class="nt">${esc(x.n)}</div>`:''}</li>`}
+function notesText(){const M=myMarks();return [...M.entries()].filter(([,x])=>x.n||x.h).sort((a,b)=>refSort(a[0],b[0])).map(([r,x])=>{const [b,c,v]=r.split('.').map(Number);return refStr(b,c,v)+(x.h?` (${HLC[x.h][0].toLowerCase()} highlight)`:'')+(x.n?'\n'+x.n:'')}).join('\n\n')}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+
+/* ---------- Grant Horner: ten lists, each with its own place, no dates ---------- */
+const GH=[['Gospels','MAT MRK LUK JHN'],['Pentateuch','GEN EXO LEV NUM DEU'],['Epistles I','ROM 1CO 2CO GAL EPH PHP COL HEB'],['Epistles II','1TH 2TH 1TI 2TI TIT PHM JAS 1PE 2PE 1JN 2JN 3JN JUD REV'],['Wisdom','JOB ECC SNG'],['Psalms','PSA'],['Proverbs','PRO'],['History','JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST'],['Prophets','ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL'],['Acts','ACT']];
+let GHC=null;
+function ghChaps(){if(GHC)return GHC;GHC=GH.map(([,codes])=>{const a=[];codes.split(' ').forEach(code=>{const b=META.books.findIndex(B=>B.c===code);bk(b).vc.forEach((_,i)=>a.push([b,i+1]))});return a});return GHC}
+const ghRound=L=>+(dget('ghr:'+L)||1);
+const ghDone=(L,i)=>!!dget(`gh:${L}:${ghRound(L)}:${i}`);
+function ghNext(L){const a=ghChaps()[L];for(let i=0;i<a.length;i++)if(!ghDone(L,i))return i;return -1}
+const ghCount=L=>{const a=ghChaps()[L];let n=0;for(let i=0;i<a.length;i++)if(ghDone(L,i))n++;return n};
+function ghWhere(b,c){const C=ghChaps();for(let L=0;L<C.length;L++){const i=C[L].findIndex(x=>x[0]===b&&x[1]===c);if(i>=0)return [L,i]}return null}
+const planOn=()=>dget('plan')==='gh';
+function ghMark(L,i,on){dset(`gh:${L}:${ghRound(L)}:${i}`,on?1:null)}
+const chName=([b,c])=>`${bk(b).n} ${c}`;
+function planBar(){
+  let el=$('#planBar');
+  if(!planOn()||!META){if(el)el.remove();return}
+  const w=ghWhere(S.b,S.c);
+  if(!el){el=document.createElement('div');el.id='planBar';$('.pager').insertAdjacentElement('beforebegin',el)}
+  const C=ghChaps();
+  const nextL=L=>{for(let k=1;k<=10;k++){const M=(L+k)%10,i=ghNext(M);if(i>=0)return [M,i]}return null};
+  if(!w){const n=ghNext(0)>=0?[0,ghNext(0)]:nextL(0);el.innerHTML=`<span class="pbt">Grant Horner plan</span>${n?`<button class="pbtn alt" data-ghgo="${n[0]}">Next: ${esc(chName(C[n[0]][n[1]]))} ›</button>`:''}<button class="pbtn alt" data-act="plan">Lists</button>`;return}
+  const [L,i]=w,done=ghDone(L,i),nl=nextL(L),nxt=ghNext(L);
+  el.innerHTML=done
+    ?`<span class="pbt">✓ Read · List ${L+1}, ${esc(GH[L][0])} · ${ghCount(L)} of ${C[L].length}</span>${nl?`<button class="pbtn" data-ghgo="${nl[0]}">List ${nl[0]+1}: ${esc(chName(C[nl[0]][nl[1]]))} ›</button>`:''}${nxt>=0&&nxt!==i?`<button class="pbtn alt" data-ghgo="${L}">${esc(chName(C[L][nxt]))} ›</button>`:''}<button class="chip" data-ghun="${L}.${i}">Undo</button>`
+    :`<span class="pbt">List ${L+1} · ${esc(GH[L][0])}</span><button class="pbtn" data-ghmark="${L}.${i}">✓ Mark ${esc(chName(C[L][i]))} read</button><button class="pbtn alt" data-act="plan">Lists</button>`;
+}
+function openPlan(){
+  const C=ghChaps();
+  if(!planOn()){openDlg('Reading plan',`<p style="margin:6px 0 10px"><b>Grant Horner's ten lists.</b> Read the next chapter in each list. Every list keeps its own place, so there are no dates to fall behind on: check off one list at a time.</p>
+    <ol class="ghintro">${GH.map(([n,codes],L)=>`<li><b>${esc(n)}</b> <span class="muted small">${C[L].length} chapters</span></li>`).join('')}</ol>
+    <div class="btnrow"><button class="pbtn" data-ghstart>Start the plan</button></div><p class="small muted">Already partway through? Start it, then use “Set my place” on any list.</p>`);return}
+  openDlg('Grant Horner · ten lists',`<p class="small muted" style="margin:6px 0 10px">Read the next chapter in a list, check it off, and move to the next list when you're ready. ${SYNC.code?'Your place syncs to your other devices.':''}</p>${GH.map((g,L)=>ghCard(L)).join('')}
+   <div class="btnrow" style="margin-top:14px"><button class="pbtn alt" data-ghstop>Hide the plan bar</button></div><p class="small muted">Hiding keeps your progress.</p>`);
+}
+function ghCard(L){
+  const C=ghChaps(),a=C[L],n=ghNext(L),cnt=ghCount(L),r=ghRound(L),pct=Math.round(cnt/a.length*100);
+  return `<div class="ghl" data-ghl="${L}"><div class="ghh"><b>${L+1} · ${esc(GH[L][0])}</b><span class="muted small">${cnt} of ${a.length}${r>1?` · round ${r}`:''}</span></div><div class="ghbar"><i style="width:${pct}%"></i></div>
+   ${n>=0?`<div class="btnrow"><button class="pbtn" data-ghgo="${L}">Read ${esc(chName(a[n]))}</button><button class="pbtn alt" data-ghmark="${L}.${n}">✓ Mark read</button></div>`
+   :`<p style="margin:8px 0 0">List finished.</p><div class="btnrow"><button class="pbtn" data-ghround="${L}">Start round ${r+1}</button></div>`}
+   <details class="ghd" data-ghd="${L}"><summary>All chapters · set my place</summary><div class="ghgrid"></div></details></div>`;
+}
+function ghGrid(L){const box=$(`[data-ghd="${L}"] .ghgrid`);if(!box)return;const a=ghChaps()[L];let lastB=-1;
+  box.innerHTML=`<label class="small">I'm up to <select data-ghset="${L}"><option value="">choose a chapter</option>${a.map(([b,c],i)=>`<option value="${i}">${esc(bk(b).n)} ${c}</option>`).join('')}</select></label><div class="ghchips">`+
+   a.map(([b,c],i)=>{const head=b!==lastB?`<span class="ghbk">${esc(bk(b).n)}</span>`:'';lastB=b;return head+`<button class="ghc ${ghDone(L,i)?'on':''}" data-ghtog="${L}.${i}" aria-pressed="${ghDone(L,i)}" aria-label="${esc(bk(b).n)} ${c}">${c}</button>`}).join('')+'</div>'}
+function ghRefresh(L){const card=$(`#dlgB [data-ghl="${L}"]`);if(card){const open=card.querySelector('details').open;card.outerHTML=ghCard(L);if(open){const d=$(`#dlgB [data-ghd="${L}"]`);d.open=true;ghGrid(L)}}planBar()}
+
+/* ---------- sync: one locked copy in your own Cloudflare relay ---------- */
+const RELAY_DEFAULT='https://esv-relay.0zk8yarm.workers.dev';
+const SYNC={code:'',id:'',key:null,busy:false,again:false,last:0,status:'',err:'',pushedT:0,timer:0};
+try{SYNC.code=localStorage.getItem('sd.synccode')||''}catch(e){}
+const relayBase=()=>String(AB.esv||RELAY_DEFAULT).replace(/\/+$/,'');
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const SYNC_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode(){const r=crypto.getRandomValues(new Uint8Array(20));const s=[...r].map(x=>SYNC_ABC[x%32]).join('');return s.match(/.{4}/g).join('-')}
+const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/[O]/g,'0').replace(/[I]/g,'1');
+async function syncKeys(){
+  if(SYNC.key&&SYNC.kc===SYNC.code)return;
+  const c=cleanCode(SYNC.code),enc=new TextEncoder();
+  const h=await crypto.subtle.digest('SHA-256',enc.encode('sdsync-id:'+c));
+  SYNC.id=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const base=await crypto.subtle.importKey('raw',enc.encode(c),'PBKDF2',false,['deriveKey']);
+  SYNC.key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('sdsync-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  SYNC.kc=SYNC.code;
+}
+async function lock(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},SYNC.key,new TextEncoder().encode(JSON.stringify(obj)));return {v:1,iv:b64(iv),ct:b64(ct)}}
+async function unlock(d){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(d.iv)},SYNC.key,unb64(d.ct));return JSON.parse(new TextDecoder().decode(pt))}
+class SyncErr extends Error{constructor(kind,msg){super(msg);this.kind=kind}}
+async function syncFetch(method,body){
+  let r;try{r=await fetch(relayBase()+'/sync/'+SYNC.id,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'})}
+  catch(e){throw new SyncErr('offline','Could not reach your relay. Check your connection.')}
+  if(r.status===404&&method==='GET'){let j=null;try{j=await r.json()}catch(e){}if(j&&j.error==='none')return null;throw new SyncErr('setup','Your relay needs the sync update.')}
+  if(r.status===501)throw new SyncErr('setup','Your relay is updated but its storage isn’t connected yet.');
+  if(r.status===403)throw new SyncErr('blocked','Your relay refused this page.');
+  if(!r.ok){let j=null;try{j=await r.json()}catch(e){}if(!j||!j.error)throw new SyncErr('setup','Your relay needs the sync update.');throw new SyncErr('fail','Sync failed ('+j.error+').')}
+  return method==='GET'?r.json():true;
+}
+const newerItem=(a,b)=>!b?!!a:!a?false:a.t!==b.t?a.t>b.t:JSON.stringify(a)>JSON.stringify(b);
+async function syncNow(manual){
+  if(!SYNC.code)return;
+  if(SYNC.busy){SYNC.again=true;return}
+  SYNC.busy=true;SYNC.status='Syncing…';syncUI();
+  try{
+    await syncKeys();
+    const remoteBox=await syncFetch('GET');
+    let remote={items:{}};
+    if(remoteBox){try{remote=await unlock(remoteBox)}catch(e){throw new SyncErr('code','This sync code doesn’t match the saved data. Check the code.')}}
+    const changed=[];
+    for(const [k,r] of Object.entries(remote.items||{})){const l=DOC.items[k];if(newerItem(r,l)&&JSON.stringify(r)!==JSON.stringify(l)){DOC.items[k]=r;if(r.t>LT)LT=r.t;changed.push(k)}}
+    if(changed.length){docFlush();applyRemote(changed)}
+    let push=!remoteBox;
+    if(!push)for(const [k,l] of Object.entries(DOC.items)){const r=(remote.items||{})[k];if(newerItem(l,r)&&JSON.stringify(l)!==JSON.stringify(r)){push=true;break}}
+    if(push)await syncFetch('PUT',await lock(DOC));
+    SYNC.last=Date.now();SYNC.err='';SYNC.kind='';SYNC.status=changed.length?`Updated ${changed.length} ${changed.length===1?'item':'items'} from your other devices.`:'Up to date.';
+    if(manual)flashNote(SYNC.status);
+  }catch(e){SYNC.err=e.message;SYNC.kind=e.kind||'fail';SYNC.status=''}
+  finally{SYNC.busy=false;syncUI();if(SYNC.again){SYNC.again=false;setTimeout(syncNow,500)}}
+}
+function syncSoon(){if(!SYNC.code)return;clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncNow,3000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow();else if(SYNC.timer){clearTimeout(SYNC.timer);docFlush();syncNow()}});
+setInterval(()=>{if(document.visibilityState==='visible')syncNow()},120000);
+function applyRemote(keys){
+  let cfg=false,marks=false,plan=false;const vchg=keys.some(k=>/^cfg:(abkey|abv|esvurl|par)$/.test(k));
+  keys.forEach(k=>{if(k.startsWith('cfg:'))cfg=true;else if(k.startsWith('h:')||k.startsWith('n:'))marks=true;else if(k.startsWith('gh')||k==='plan')plan=true});
+  if(cfg){
+    APPLYING=true;
+    try{for(const [lk,dk] of Object.entries(WATCH)){const v=dget(dk);if(v===undefined){if(DOC.items[dk])localStorage.removeItem(lk)}else if(localStorage.getItem(lk)!==v)localStorage.setItem(lk,v)}}finally{APPLYING=false}
+    try{AB.key=localStorage.getItem('sd.abkey')||'';AB.vers=JSON.parse(localStorage.getItem('sd.abv')||'[]')||[];const eu=localStorage.getItem('sd.esvurl');AB.esv=eu===null?RELAY_DEFAULT:eu;AB.list=null;AB.cache.clear()}catch(e){}
+    try{const p=JSON.parse(localStorage.getItem('sd.par')||'null');if(Array.isArray(p)&&p.length>=2)PAR=p}catch(e){}
+    try{const x=JSON.parse(localStorage.getItem('sd.vers')||'null');if(Array.isArray(x)&&x.length)MYV=x}catch(e){}
+    const th=localStorage.getItem('sd.theme')||'auto';if(th!==THEME){APPLYING=true;try{setTheme(th)}finally{APPLYING=false}}
+    PAR=PAR.filter(verOk);if(PAR.length<2)PAR=['bsb','kjv'];
+    if(S.ver!=='par'&&!verOk(S.ver))S.ver='bsb';
+    drawSeg();if(vchg){$('#reader').dataset.ready='';show(S.b,S.c,S.v);if(S.tab==='ver')renderVer()}
+  }
+  if(marks||plan){decorate();if(S.tab==='notes')renderNotes()}
+  if(plan&&$('#dlg').classList.contains('show')&&$('#dlgB .ghl'))GH.forEach((_,L)=>ghRefresh(L));
+}
+function ago(t){const s=Math.round((Date.now()-t)/1000);return s<45?'just now':s<90?'a minute ago':s<3600?Math.round(s/60)+' minutes ago':Math.round(s/3600)+' hours ago'}
+function syncHTML(){
+  if(!SYNC.code)return `<div class="setg" id="syncBox"><h4>Sync between devices</h4><p class="small" style="margin:0 0 10px">Keep your notes, highlights, reading plan, versions and API.Bible key the same on your iPhone, iPad and computer. Everything is locked with a sync code before it leaves this device.</p>
+    <div class="btnrow"><button class="pbtn" data-sync="new">Turn on sync</button><button class="pbtn alt" data-sync="join">I have a sync code</button></div>
+    <form id="syncJoin" hidden style="margin-top:10px"><input id="syncIn" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Sync code"><div class="btnrow"><button class="pbtn" type="submit">Link this device</button></div></form></div>`;
+  return `<div class="setg" id="syncBox"><h4>Sync between devices</h4><div id="syncSt"></div>
+    <div class="btnrow"><button class="pbtn alt" data-sync="now">Sync now</button><button class="pbtn alt" data-sync="show">Show sync code</button><button class="pbtn alt" data-sync="off">Turn off on this device</button></div><div id="syncCode" hidden></div><div id="syncSetup"></div></div>`;
+}
+function syncUI(){
+  const st=$('#syncSt');if(!st)return;
+  st.innerHTML=SYNC.err?`<p class="small syncerr" style="margin:0 0 6px">${esc(SYNC.err)}</p>`:`<p class="small" style="margin:0 0 6px">${SYNC.busy?'Syncing…':SYNC.last?`Synced ${ago(SYNC.last)}. ${esc(SYNC.status)}`:'Sync is on.'}</p>`;
+  const su=$('#syncSetup');if(!su)return;
+  su.innerHTML=SYNC.kind==='setup'?`<div class="card" style="margin-top:12px"><p class="kicker">One-time setup in Cloudflare</p><p class="small" style="margin:0 0 8px">Your notes need a small storage space in the same Cloudflare account that runs your ESV relay. It takes about 3 minutes, easiest on an iPad or computer.</p>
+    <ol class="small steps"><li>In Cloudflare, open <b>Storage &amp; Databases → Workers KV</b> and create a namespace named <b>desk-sync</b>.</li><li>Open <b>Workers &amp; Pages → esv-relay → Settings → Bindings</b>. Add a <b>KV namespace</b> binding: variable name <b>SYNC</b>, namespace <b>desk-sync</b>.</li><li>Open <b>esv-relay → Edit code</b>, delete what's there, paste the new relay code, and tap <b>Deploy</b>.</li></ol>
+    <div class="btnrow"><button class="pbtn" data-sync="copyworker">Copy the new relay code</button><button class="pbtn alt" data-sync="now">Check again</button></div><p class="small muted" style="margin:8px 0 0">Your notes stay on this device until then.</p></div>`:'';
+}
+async function syncStart(code,isNew){
+  SYNC.code=code;SYNC.key=null;try{localStorage.setItem('sd.synccode',code)}catch(e){}
+  if(isNew){$('#syncBox').outerHTML=syncHTML();showCode(true)}else $('#syncBox').outerHTML=syncHTML();
+  syncUI();await syncNow();
+  if(!SYNC.err&&!isNew)flashNote('This device is linked. Your notes and settings will match.');
+  if(S.tab==='notes')renderNotes();
+}
+function showCode(isNew){const b=$('#syncCode');if(!b)return;b.hidden=false;b.innerHTML=`<p class="small" style="margin:10px 0 6px">${isNew?'Sync is on. ':''}On your other device, open the desk, go to <b>Settings → Sync → I have a sync code</b>, and enter:</p><div class="synccode">${esc(SYNC.code)}</div><div class="btnrow"><button class="pbtn alt" data-sync="copycode">Copy code</button></div><p class="small muted" style="margin:6px 0 0">Keep it private, like a password: anyone with it can read your synced notes and key.</p>`}
+
+/* ---------- Bible dictionary (Tyndale Open Bible Dictionary) ---------- */
+const DICT_NOTE='Adapted from Tyndale Open Bible Dictionary. The original work by Tyndale House Publishers is available for free at <a href="http://www.tyndaleopenresources.com" target="_blank" rel="noopener">tyndaleopenresources.com</a>. © 2023 Tyndale House Publishers, CC BY-SA 4.0. Formatting changed for this desk.';
+const dictIdx=()=>getJSON('dict/idx.json','Bible dictionary');
+const dictTitle=t=>String(t).replace(/\*/g,'');
+let DSTACK=[];
+async function openDict(id,push){
+  id=+id;const I=await dictIdx();const a=I.a[id];if(!a)return;
+  const C=await getJSON(`dict/c${a[1]}.json`,'dictionary');
+  if(!push)DSTACK=[];DSTACK.push(id);
+  openDlg(dictTitle(a[0]),`${DSTACK.length>1?'<button class="chip" data-dictback style="margin:10px 0 0">‹ Back</button>':''}<div class="dictart">${C[id]||'<p>Not found.</p>'}</div><p class="small muted dictnote">${DICT_NOTE}</p>`);
+  $('#dlgB').scrollTop=0;
+}
+const nrmT=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f*]/g,'').toLowerCase();
+async function dictSuggest(q){
+  const box=$('#dictSug');if(!box)return;q=nrmT(q.trim());if(q.length<2){box.innerHTML='';return}
+  const I=await dictIdx();const pre=[],mid=[];
+  I.a.forEach((a,i)=>{const t=nrmT(a[0]);if(t.startsWith(q))pre.push(i);else if(t.includes(q))mid.push(i)});
+  const ids=pre.concat(mid).slice(0,14);
+  box.innerHTML=ids.length?ids.map(i=>`<button class="chip" data-dict="${i}">${esc(dictTitle(I.a[i][0]))}</button>`).join(''):'<span class="small muted">No article by that name.</span>';
+}
+
+/* ---------- Edersheim ---------- */
+const edIdx=()=>getJSON('eders/idx.json','Edersheim');
+const ED_SHORT={lt:'Life and Times of Jesus',bh:'Bible History',tm:'The Temple',sk:'Jewish Social Life',ph:'Prophecy and History'};
+async function openEd(n,b,c){
+  const E=await edIdx(),s=E.s[n];if(!s)return;
+  const W=E.w[s[0]];const T=await getJSON(`eders/s/${n}.json`,'Edersheim');
+  openDlg('Edersheim · '+ED_SHORT[s[0]],`<p class="kicker" style="margin-top:12px">${esc(W[0])} (${W[1]})</p><h3 class="edh">${esc(s[1])}</h3><div class="edtx">${T.h}</div><p class="small muted">Alfred Edersheim (1825–1889). Public domain. Written before the Dead Sea Scrolls and modern archaeology; he sometimes reads later rabbinic writings back into Jesus' day.</p>`);
+  const box=$('#dlgB');box.scrollTop=0;
+  if(b!==undefined){const hits=[...box.querySelectorAll(`.edtx a[data-ref^="${b}.${c}."]`)];hits.forEach(h=>h.classList.add('hit'));
+    const main=(E.ch[`${b}.${c}`]||[]).some(x=>x[0]===n&&x[1]);
+    if(hits.length&&!main){const h=hits[0];const p=h.closest('p,td,li')||h;setTimeout(()=>{const top=p.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-60;box.scrollTop=Math.max(0,top)},30)}}
+}
+
+/* ---------- Context tab: dictionary and Edersheim cards ---------- */
+{const _rc=renderCtx;renderCtx=async function(){
+  await _rc();
+  const el=$('#p-ctx');if(!el||!META)return;
+  const b=S.b,c=S.c;
+  if(!el.querySelector('#xctx')||el.querySelector('#xctx').dataset.k!==`${b}.${c}`){
+    el.querySelector('#xctx')?.remove();
+    const box=document.createElement('div');box.id='xctx';box.dataset.k=`${b}.${c}`;
+    box.innerHTML=`<div class="card" id="dictCard"><p class="kicker">Bible dictionary</p><div class="muted small">Loading…</div></div><div class="card" id="edCard"><p class="kicker">Alfred Edersheim</p><div class="muted small">Loading…</div></div>`;
+    const ppl=el.querySelector('#ppl');if(ppl)ppl.insertAdjacentElement('afterend',box);else el.appendChild(box);
+    fillXctx(b,c);
+  }
+  pplDict(b,c);
+}}
+async function fillXctx(b,c){
+  const code=bk(b).c;
+  try{
+    const [I,D]=await Promise.all([dictIdx(),getJSON(`dict/b/${code}.json`,'dictionary')]);
+    if(b!==S.b||c!==S.c)return;const card=$('#dictCard');if(!card)return;
+    const bkA=I.bk[code],tp=(D.tp&&D.tp[c])||[];
+    card.innerHTML=`<p class="kicker">Bible dictionary</p>${bkA!==undefined?`<p style="margin:0 0 8px;font-size:15px">About this book: <a href="#" data-dict="${bkA}">${esc(dictTitle(I.a[bkA][0]))}</a></p>`:''}
+      ${tp.length?`<p class="small muted" style="margin:6px 0 4px">Topics that cite ${esc(bk(b).n)} ${c}</p><div class="chips">${tp.map(([i])=>`<button class="chip" data-dict="${i}">${esc(dictTitle(I.a[i][0]))}</button>`).join('')}</div>`:''}
+      <input id="dictQ" type="search" placeholder="Look up a name, place or word" autocomplete="off" style="margin-top:10px"><div id="dictSug" class="chips" style="margin-top:6px"></div>
+      <p class="small muted" style="margin:8px 0 0">Tyndale Open Bible Dictionary (2023), CC BY-SA. People and places above link to it too.</p>`;
+  }catch(e){const card=$('#dictCard');if(card)card.innerHTML='<p class="kicker">Bible dictionary</p><div class="muted small">Couldn’t load the dictionary.</div>'}
+  try{
+    const E=await edIdx();if(b!==S.b||c!==S.c)return;const card=$('#edCard');if(!card)return;
+    const L=E.ch[`${b}.${c}`]||[],main=L.filter(x=>x[1]),rest=L.filter(x=>!x[1]);
+    const li=x=>`<li><button class="edl" data-ed="${x[0]}"><span class="edw">${esc(ED_SHORT[E.s[x[0]][0]])}</span>${esc(E.s[x[0]][1])}</button></li>`;
+    card.innerHTML=`<p class="kicker">Alfred Edersheim · Jewish background</p>${main.length?`<p class="small muted" style="margin:0 0 4px">On this passage</p><ul class="edlist">${main.map(li).join('')}</ul>`:''}
+      ${rest.length?`<p class="small muted" style="margin:10px 0 4px">${main.length?'Also mentions':'Mentions'} ${esc(bk(b).n)} ${c}</p><ul class="edlist">${capList(rest.map(li),3)}</ul>`:''}
+      ${!L.length?`<p class="small muted" style="margin:0">Edersheim doesn't discuss this chapter.</p>`:''}
+      <p class="small muted" style="margin:8px 0 0">A Jewish believer and Oxford lecturer, writing 1874–1889. Strong on customs, feasts and the temple; check specific customs against newer sources.</p>`;
+  }catch(e){const card=$('#edCard');if(card)card.innerHTML='<p class="kicker">Alfred Edersheim</p><div class="muted small">Couldn’t load Edersheim.</div>'}
+}
+async function pplDict(b,c){
+  const box=$('#ppl');if(!box||box.dataset.dk===`${b}.${c}`)return;
+  let st,D;try{[st,D]=await Promise.all([studyFile(b),getJSON(`dict/b/${bk(b).c}.json`,'dictionary')])}catch(e){return}
+  if(b!==S.b||c!==S.c)return;const I=await dictIdx();
+  const ids=((st.pc&&st.pc[c])||[]).slice(0,60).filter(i=>st.pp[i]);const m=(D.pp&&D.pp[c])||{};
+  const items=[...box.querySelectorAll('details.pp')];if(items.length!==ids.length)return;
+  items.forEach((d,k)=>{const a=m[ids[k]];if(a===undefined||d.querySelector('.pdict'))return;
+    d.insertAdjacentHTML('beforeend',`<div class="pdict"><a href="#" data-dict="${a}">Bible dictionary: ${esc(dictTitle(I.a[a][0]))} ›</a></div>`)});
+  box.dataset.dk=`${b}.${c}`;
+}
+
+/* ---------- clicks, typing ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target;
+  const hl=t.closest('#vbar [data-hl]');if(hl){setHl(hl.dataset.hl);return}
+  if(t.closest('#vbar [data-vnote]')){if(S.v)openNote(S.b,S.c,S.v);return}
+  const nm=t.closest('.nmk');if(nm){e.preventDefault();e.stopPropagation();openNote(S.b,S.c,+nm.dataset.nv);return}
+  const ne=t.closest('[data-nedit]');if(ne){const [b,c,v]=ne.dataset.nedit.split('.').map(Number);openNote(b,c,v);return}
+  if(t.closest('[data-notedone]')){saveNote();closeDlg();return}
+  if(t.closest('[data-notedel]')){if(noteRef){dset('n:'+vkey(noteRef.b,noteRef.c,noteRef.v),null);decorate();if(S.tab==='notes')renderNotes()}closeDlg();return}
+  const nx=t.closest('[data-nexport]');if(nx){const txt=notesText();if(nx.dataset.nexport==='copy'){flashNote(await copyText(txt)?'All notes copied.':'Couldn’t copy.')}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='Study Desk notes.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}return}
+  const dk=t.closest('[data-dict]');if(dk){e.preventDefault();e.stopPropagation();openDict(dk.dataset.dict,$('#dlg').classList.contains('show')&&!!t.closest('#dlgB .dictart'));return}
+  if(t.closest('[data-dictback]')){DSTACK.pop();const id=DSTACK.pop();if(id!==undefined)openDict(id,DSTACK.length>0);return}
+  const ed=t.closest('[data-ed]');if(ed){openEd(+ed.dataset.ed,S.b,S.c);return}
+  const pa=t.closest('[data-act="plan"]');if(pa){e.preventDefault();e.stopPropagation();openPlan();return}
+  if(t.closest('#planBtn')){openPlan();return}
+  if(t.closest('[data-ghstart]')){dset('plan','gh');openPlan();planBar();return}
+  if(t.closest('[data-ghstop]')){dset('plan',null);closeDlg();planBar();flashNote('Plan bar hidden. Your progress is kept.');return}
+  const gg=t.closest('[data-ghgo]');if(gg){const L=+gg.dataset.ghgo,i=ghNext(L);if(i<0)return;const [b,c]=ghChaps()[L][i];closeDlg();if(layout==='narrow')closeSheet();go(b,c,0,true);return}
+  const gm=t.closest('[data-ghmark]');if(gm){const [L,i]=gm.dataset.ghmark.split('.').map(Number);ghMark(L,i,true);ghRefresh(L);return}
+  const gu=t.closest('[data-ghun]');if(gu){const [L,i]=gu.dataset.ghun.split('.').map(Number);ghMark(L,i,false);planBar();return}
+  const gt=t.closest('[data-ghtog]');if(gt){const [L,i]=gt.dataset.ghtog.split('.').map(Number);const on=!ghDone(L,i);ghMark(L,i,on);gt.classList.toggle('on',on);gt.setAttribute('aria-pressed',on);const card=$(`#dlgB [data-ghl="${L}"]`);if(card){const n=ghNext(L),C=ghChaps()[L];card.querySelector('.ghh .small').textContent=`${ghCount(L)} of ${C.length}${ghRound(L)>1?` · round ${ghRound(L)}`:''}`;card.querySelector('.ghbar i').style.width=Math.round(ghCount(L)/C.length*100)+'%';const rb=card.querySelector('.btnrow');if(rb&&n>=0)rb.outerHTML=`<div class="btnrow"><button class="pbtn" data-ghgo="${L}">Read ${esc(chName(C[n]))}</button><button class="pbtn alt" data-ghmark="${L}.${n}">✓ Mark read</button></div>`}planBar();return}
+  const gr=t.closest('[data-ghround]');if(gr){const L=+gr.dataset.ghround;dset('ghr:'+L,ghRound(L)+1);ghRefresh(L);return}
+  const sy=t.closest('[data-sync]');if(sy){const k=sy.dataset.sync;
+    if(k==='new')syncStart(newCode(),true);
+    else if(k==='join'){const f=$('#syncJoin');f.hidden=false;$('#syncIn').focus()}
+    else if(k==='now')syncNow(true);
+    else if(k==='show')showCode(false);
+    else if(k==='copycode')flashNote(await copyText(SYNC.code)?'Sync code copied.':'Couldn’t copy. Select it and copy instead.');
+    else if(k==='off'){SYNC.code='';SYNC.key=null;SYNC.err='';SYNC.kind='';try{localStorage.removeItem('sd.synccode')}catch(_){}$('#syncBox').outerHTML=syncHTML();flashNote('Sync is off on this device. Your notes stay here.')}
+    else if(k==='copyworker'){try{const r=await fetch('esv-relay/worker.js',{cache:'no-store'});const txt=await r.text();flashNote(await copyText(txt)?'Relay code copied. Paste it in Cloudflare’s editor.':'Couldn’t copy.')}catch(_){flashNote('Couldn’t load the relay code.')}}
+    return}
+},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('[data-ghd]')&&d.open&&!d.querySelector('.ghc'))ghGrid(+d.dataset.ghd)},true);
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-ghset]');if(!s||s.value==='')return;const L=+s.dataset.ghset,upto=+s.value;
+  ghChaps()[L].forEach((_,i)=>{const want=i<upto;if(ghDone(L,i)!==want)ghMark(L,i,want)});ghRefresh(L);const d=$(`#dlgB [data-ghd="${L}"]`);if(d){d.open=true;ghGrid(L)}flashNote(`List ${L+1}: next up is ${chName(ghChaps()[L][upto])}.`)});
+document.addEventListener('input',e=>{const id=e.target.id;
+  if(id==='noteTa'){clearTimeout(noteTimer);noteTimer=setTimeout(saveNote,500)}
+  else if(id==='notesQ'){notesQ=e.target.value;const all=[...myMarks().entries()].filter(([,x])=>x.n).sort((a,b)=>refSort(a[0],b[0]));const ul=$('#notesAll');if(ul)ul.innerHTML=notesFound(all).slice(0,200).map(([r,x])=>notesRow(r,x)).join('')||'<li class="small muted">No notes match.</li>'}
+  else if(id==='dictQ')dictSuggest(e.target.value)});
+document.addEventListener('submit',e=>{if(e.target.id!=='syncJoin')return;e.preventDefault();e.stopPropagation();const c=cleanCode($('#syncIn').value);if(c.length!==20){flashNote('A sync code has 20 letters and numbers.');return}syncStart(c.match(/.{4}/g).join('-'),false)},true);
+{const _cd=closeDlg;closeDlg=function(){if($('#noteTa'))saveNote();noteRef=null;_cd()}}
+{const _se=settingsExtra;settingsExtra=function(){setTimeout(syncUI,0);return _se()+syncHTML()}}
+if(SYNC.code)setTimeout(()=>syncNow(),1500);
 
 /* ---------- start ---------- */
 async function start(data){
