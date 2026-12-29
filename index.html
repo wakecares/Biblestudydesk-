@@ -314,6 +314,8 @@ details.more summary{cursor:pointer;font-weight:600;font-size:14px;min-height:28
 .flashn.show{opacity:1;transform:translate(-50%,0)}
 body.narrow #dock button{font-size:11.5px;padding:0;min-width:0}
 #tabs button{padding-left:6px;padding-right:6px;font-size:13px}
+.row p.pcell{margin:0}
+#reader .w.on *,#reader .aw.on *{color:#fff!important}
 .vs.hl-y{background:rgba(245,213,71,.42)}.vs.hl-g{background:rgba(127,210,143,.38)}.vs.hl-b{background:rgba(127,178,255,.36)}.vs.hl-p{background:rgba(255,156,200,.38)}
 .vs.hl{box-shadow:0 0 0 2px transparent;border-radius:4px}.vs.hl.sel{box-shadow:0 0 0 3px var(--lapis)}
 .nmk{border:0;background:var(--lapisw);color:var(--lapis);font:700 12px Inter;border-radius:6px;padding:0 5px;margin:0 3px 0 1px;vertical-align:super;line-height:1.5;cursor:pointer}
@@ -1505,7 +1507,7 @@ function renderParallel(keys,res){
     h+=`<div class="row pr ${keys.length===3?'pr3':keys.length>3?'pr4':''} vs" data-v="${v}">`+keys.map(k=>{
       const r=val(k);let body='<span class="muted">—</span>';
       if(r){if(k==='bsb')body=V?bsbTokens(V,v):body;else if(k==='kjv')body=kjvTokens(kc[v-1]||{t:[]},v);else body=r.v[v]?apiWords(r.v[v],v):body}
-      return `<div class="${k==='kjv'?'kj':''}" ${k.startsWith('api:')||k==='esv'?`data-apiv="${esc(k)}"`:''}><span class="lab">${esc(verName(k))}</span><sup class="vn" data-vn="${v}">${v}</sup> ${body}</div>`}).join('')+`</div>`;
+      return `<div class="${k==='kjv'?'kj':''}" ${k.startsWith('api:')||k==='esv'?`data-apiv="${esc(k)}"`:''}><span class="lab">${esc(verName(k))}</span><p class="pcell"><sup class="vn" data-vn="${v}">${v}</sup> ${body}</p></div>`}).join('')+`</div>`;
     if(S.orig&&V)h+=origLine(V,v,bsb);
   }
   keys.filter(k=>(k.startsWith('api:')||k==='esv')&&val(k)).forEach(k=>{h+=`<p class="small muted apicopy">${copyHTML(k,val(k))}</p>`;fumsTrack(val(k).meta)});
@@ -1638,17 +1640,56 @@ let APPLYING=false;
  for(const [lk,dk] of Object.entries(WATCH)){const v=localStorage.getItem(lk);if(v!==null&&!DOC.items[dk])DOC.items[dk]={v,t:1}}
 }
 
+/* ---------- reading extensions (the BeeLine Reader extension for Safari and similar) ----------
+   They color text when a page loads. The desk changes chapters without loading a new page, so once an
+   extension has colored the reader in this tab, a new chapter that stays plain gets one quiet reload. */
+try{localStorage.removeItem('sd.bcol')}catch(e){}delete DOC.items['cfg:bcol'];
+const EXT={base:0,first:true,t1:0,t2:0};
+function extColored(){const r=$('#reader');if(!r)return false;
+  for(const el of r.querySelectorAll('[style]'))if(/color|gradient|fill/i.test(el.getAttribute('style')||''))return true;
+  if(r.querySelector('font'))return true;
+  return EXT.base>0&&r.getElementsByTagName('*').length>EXT.base*1.15+10}
+function extAfterRender(){
+  const r=$('#reader');if(!r||!r.querySelector('.vs'))return;
+  clearTimeout(EXT.t1);clearTimeout(EXT.t2);
+  EXT.base=r.getElementsByTagName('*').length;
+  const first=EXT.first;EXT.first=false;
+  const ss=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k):v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}};
+  EXT.t1=setTimeout(()=>{if(extColored())ss('sd.extseen','1')},1500);
+  EXT.t2=setTimeout(()=>{
+    if(extColored()){ss('sd.extseen','1');ss('sd.extrl',null);return}
+    const route=location.hash||'',last=ss('sd.extrl')||'';
+    if(first){if(last)ss('sd.extseen',null);ss('sd.extrl',null);return}
+    if(ss('sd.extseen')!=='1'||$('#dlg').classList.contains('show')||$('#noteTa'))return;
+    if(last===route)return;
+    ss('sd.extrl',route);docFlush();try{save()}catch(e){}location.reload();
+  },2600);
+}
+
+/* ---------- updates: load a new version of the desk as soon as it's published ---------- */
+const BUILD='ac2cec3dfe';let updT=0;
+async function checkUpdate(){
+  if(Date.now()-updT<60000)return;updT=Date.now();
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(!j.v||j.v===BUILD||$('#dlg').classList.contains('show'))return;
+    if(sessionStorage.getItem('sd.upd')===j.v)return;sessionStorage.setItem('sd.upd',j.v);
+    docFlush();try{save()}catch(e){}location.replace(location.pathname+'?v='+j.v+location.hash)}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setTimeout(checkUpdate,2500);
+
 /* ---------- highlights and notes ---------- */
 const HLC={y:['Yellow','#f5d547'],g:['Green','#7fd28f'],b:['Blue','#7fb2ff'],p:['Pink','#ff9cc8']};
 const vkey=(b,c,v)=>`${b}.${c}.${v}`;
 function decorate(){
   const r=$('#reader');if(!r||!META)return;
   const pre=`${S.b}.${S.c}.`;
-  r.querySelectorAll('.vs.hl').forEach(e=>{e.classList.remove('hl','hl-y','hl-g','hl-b','hl-p')});
-  r.querySelectorAll('.nmk').forEach(e=>e.remove());
-  dkeys('h:'+pre).forEach(k=>{const v=k.slice(2+pre.length),c=dget(k);r.querySelectorAll(`.vs[data-v="${v}"]`).forEach(e=>e.classList.add('hl','hl-'+c))});
-  dkeys('n:'+pre).forEach(k=>{const v=k.slice(2+pre.length);r.querySelectorAll(`.vs[data-v="${v}"]`).forEach(e=>{const vn=e.querySelector('.vn');const m=document.createElement('button');m.className='nmk';m.dataset.nv=v;m.setAttribute('aria-label','Open note');m.textContent='✎';(vn||e).insertAdjacentElement(vn?'afterend':'afterbegin',m)})});
-  drawVbar();planBar();
+  const want=new Map(dkeys('h:'+pre).map(k=>[k.slice(2+pre.length),dget(k)]));
+  r.querySelectorAll('.vs[data-v]').forEach(e=>{const c=want.get(e.dataset.v),cur=['y','g','b','p'].find(x=>e.classList.contains('hl-'+x));if(cur!==c){if(cur)e.classList.remove('hl-'+cur);if(c)e.classList.add('hl','hl-'+c);else e.classList.remove('hl')}});
+  const nv=new Set(dkeys('n:'+pre).map(k=>k.slice(2+pre.length)));
+  r.querySelectorAll('.nmk').forEach(m=>{if(!nv.has(m.dataset.nv))m.remove()});
+  nv.forEach(v=>r.querySelectorAll(`.vs[data-v="${v}"]`).forEach(e=>{if(e.querySelector('.nmk'))return;const vn=e.querySelector('.vn');const m=document.createElement('button');m.className='nmk';m.dataset.nv=v;m.setAttribute('aria-label','Open note');m.textContent='✎';(vn||e).insertAdjacentElement(vn?'afterend':'afterbegin',m)}));
+  drawVbar();planBar();extAfterRender();
 }
 new MutationObserver(()=>decorate()).observe(document.getElementById('reader'),{childList:true});
 function drawVbar(){
